@@ -1,36 +1,19 @@
-
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OoduaVerse</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-      body {
-        font-family: 'Inter', sans-serif;
-      }
-      .font-display {
-        font-family: 'IM Fell English SC', serif;
-      }
-    </style>
-  <script type="importmap">
-{
-  "imports": {
-    "react/": "https://aistudiocdn.com/react@^19.2.0/",
-    "react": "https://aistudiocdn.com/react@^19.2.0",
-    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
-    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.29.1"
-  }
-}
-</script>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vite + Tailwind + API_KEY</title>
 </head>
-  <body class="bg-slate-950 text-slate-200">
-    <div id="root"></div>
-    <script type="module" src="/index.tsx"></script>
-  </body>
+<body class="bg-gray-100 text-gray-800 flex items-center justify-center min-h-screen">
+
+  <div class="text-center p-6 bg-white rounded-xl shadow-lg">
+    <img src="/vite.svg" alt="Vite Logo" class="w-24 mx-auto mb-4" />
+    <h1 class="text-3xl font-bold mb-2">Hello, Vite + Tailwind!</h1>
+    <p class="text-gray-600">Your API key is loaded securely.</p>
+    <p class="mt-4 font-mono text-sm" id="apiKeyDisplay"></p>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
 </html>
