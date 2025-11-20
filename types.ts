@@ -20,3 +20,8 @@ export interface YorubaTranslation {
   translation: string;
   note: string;
 }
+
+export interface ChatMessage {
+  role: 'user' | 'model';
+  text: string;
+}
