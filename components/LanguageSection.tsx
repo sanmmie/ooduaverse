@@ -3,6 +3,7 @@ import { generateYorubaTranslation, generateTextToSpeech, decode, decodeAudioDat
 import { YorubaTranslation } from '../types';
 import { LoadingSpinner, SendIcon, SpeakerIcon, MuteIcon, BoltIcon, BrainIcon } from './icons/Icons';
 import { useToast } from './Toast';
+import { useLanguage } from './LanguageContext';
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import { VoiceSearchButton } from './VoiceSearchButton';
 import { PronunciationTutor } from './PronunciationTutor';
@@ -184,6 +185,7 @@ const VOCABULARY_LIST: VocabularyItem[] = [
 
 const LanguageSection: React.FC = () => {
   const toast = useToast();
+  const { lang, setLang, toggleLang, t } = useLanguage();
   const [activeTab, setActiveTab] = useState<'lexicon' | 'tutor' | 'live' | 'engine'>('lexicon');
   const [iframeLoading, setIframeLoading] = useState(true);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
@@ -614,10 +616,56 @@ const LanguageSection: React.FC = () => {
   return (
     <div className="animate-fade-in max-w-5xl mx-auto">
       <div className="text-center mb-8">
-        <h2 className="text-4xl font-bold text-theme-primary mb-3 font-display tracking-wide">YorubaGPT Hub</h2>
+        <h2 className="text-4xl font-bold text-theme-primary mb-3 font-display tracking-wide">{t('lang_sec.title', 'Èdè Yorùbá Ìgbéga Engine')}</h2>
         <p className="text-theme-secondary max-w-2xl mx-auto text-sm sm:text-base">
-          The sovereign linguistic nexus of the OoduaVerse. Experience fluid translation, conversational AI, and deep tonal intelligence natively integrated to ensure Yoruba language flourishes in the digital era.
+          {t('lang_sec.subtitle', 'The sovereign linguistic nexus of OoduaVerse. Experience fluid translation, conversational AI, and deep tonal intelligence natively integrated to ensure Yoruba language flourishes in the digital era.')}
         </p>
+      </div>
+
+      {/* Interactive i18n Language Selector Banner */}
+      <div className="bg-gradient-to-r from-yellow-500/10 via-amber-500/10 to-yellow-500/10 border border-yellow-500/30 p-4 rounded-2xl mb-8 flex flex-col md:flex-row items-center justify-between gap-4 shadow-sm">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-yellow-400 text-slate-950 flex items-center justify-center font-bold text-lg shrink-0 shadow-md">
+            🌐
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-theme-primary flex items-center gap-2 flex-wrap">
+              <span>{t('lang_sec.banner_title', 'Full i18n Yorùbá & English Toggle Support')}</span>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-400 border border-emerald-400/30 font-bold">
+                {t('lang_sec.active_lang', 'Active')}: {lang === 'YO' ? '🟢 Yorùbá (YO)' : '🇳🇬 English (EN)'}
+              </span>
+            </h3>
+            <p className="text-xs text-theme-secondary mt-0.5">
+              {t('lang_sec.banner_desc', 'Pàpà iṣẹ́ yi ngba ọ láàyè láti yí gbogbo èdè OoduaVerse padà láti Yorùbá sí Èdè Gẹ̀ẹ́sì.')}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={() => setLang('YO')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-300 cursor-pointer flex items-center gap-1.5 border ${
+              lang === 'YO'
+                ? 'bg-yellow-400 text-slate-950 border-yellow-400 shadow-md font-extrabold scale-105'
+                : 'bg-theme-card text-theme-secondary border-theme-border hover:text-theme-primary'
+            }`}
+          >
+            <span>🟢</span>
+            <span>Yorùbá (YO)</span>
+          </button>
+
+          <button
+            onClick={() => setLang('NG')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-300 cursor-pointer flex items-center gap-1.5 border ${
+              lang === 'NG'
+                ? 'bg-yellow-400 text-slate-950 border-yellow-400 shadow-md font-extrabold scale-105'
+                : 'bg-theme-card text-theme-secondary border-theme-border hover:text-theme-primary'
+            }`}
+          >
+            <span>🇳🇬</span>
+            <span>English (EN)</span>
+          </button>
+        </div>
       </div>
 
       {/* Modern FAANG-Grade Navigation Tab Bar */}
@@ -634,7 +682,7 @@ const LanguageSection: React.FC = () => {
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
             </svg>
-            <span>Living Lexicon</span>
+            <span>{t('lang_sec.tab_lexicon', '📚 Living Lexicon')}</span>
           </button>
 
           <button
@@ -648,7 +696,7 @@ const LanguageSection: React.FC = () => {
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 text-red-500">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 003-3V4.5a3 3 0 10-6 0v8.25a3 3 0 003 3z" />
             </svg>
-            <span>Pronunciation Tutor</span>
+            <span>{t('lang_sec.tab_tutor', '🎙️ Pronunciation Tutor')}</span>
           </button>
           
           <button
@@ -659,7 +707,7 @@ const LanguageSection: React.FC = () => {
                 : 'text-theme-secondary hover:text-theme-primary hover:bg-theme-main/50'
             }`}
           >
-            <span>YorubaGPT App</span>
+            <span>{t('lang_sec.tab_live', '🌐 Live Translator')}</span>
           </button>
 
           <button
@@ -670,7 +718,7 @@ const LanguageSection: React.FC = () => {
                 : 'text-theme-secondary hover:text-theme-primary hover:bg-theme-main/50'
             }`}
           >
-            <span>YorubaGPT Studio</span>
+            <span>{t('lang_sec.tab_engine', '⚙️ Dialect Analytics')}</span>
           </button>
         </div>
 

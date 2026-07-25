@@ -21,7 +21,7 @@ interface HeaderProps {
 }
 
 const Header: React.FC<HeaderProps> = ({ activeSection, setActiveSection, setSidebarOpen, onFeedbackOpen, onLockSession, onOpenTranscriber, theme, setTheme, userProfile, isRealUserAuthenticated }) => {
-  const { t } = useLanguage();
+  const { lang, toggleLang, t } = useLanguage();
   const firstName = userProfile.displayName.split(' ')[0];
   const selectedAvatar = getAvatarById(userProfile.avatarId);
 
@@ -47,6 +47,22 @@ const Header: React.FC<HeaderProps> = ({ activeSection, setActiveSection, setSid
           <HeaderSearch setActiveSection={setActiveSection} />
         </div>
 
+        {/* Global i18n Language Toggle Button */}
+        <button
+          onClick={toggleLang}
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-theme-card hover:bg-yellow-400 hover:text-slate-950 border border-theme-border hover:border-transparent text-theme-primary rounded-xl text-xs font-bold transition-all duration-300 cursor-pointer shadow-sm group shrink-0"
+          title={lang === 'YO' ? "Switch entire interface to English" : "Yí gbogbo èdè sí Yorùbá (Switch to Yorùbá)"}
+        >
+          <span className="text-sm">{lang === 'YO' ? '🟢' : '🇳🇬'}</span>
+          <span className="font-mono text-[11px] group-hover:text-slate-950 font-bold">
+            {lang === 'YO' ? 'YO' : 'EN'}
+          </span>
+          <span className="hidden md:inline text-[10px] text-theme-accent group-hover:text-slate-950 font-semibold">
+            {lang === 'YO' ? 'Yorùbá' : 'English'}
+          </span>
+          <span className="text-[10px] opacity-70 group-hover:opacity-100 font-sans">⇄</span>
+        </button>
+
         {/* Ambient traditional percussion synthesizers */}
         <AmbientSoundController />
 
@@ -58,7 +74,7 @@ const Header: React.FC<HeaderProps> = ({ activeSection, setActiveSection, setSid
             title="Transcribe Spoken Speech with Gemini 3.5 Flash"
           >
             <span>🎙️</span>
-            <span className="hidden xl:inline font-mono text-[11px]">Audio AI</span>
+            <span className="hidden xl:inline font-mono text-[11px]">{t('header.audio_ai', 'Audio AI')}</span>
           </button>
         )}
 
@@ -74,7 +90,7 @@ const Header: React.FC<HeaderProps> = ({ activeSection, setActiveSection, setSid
             title="Deep-Space Navy Theme"
           >
             <span className="w-2 h-2 rounded-full bg-blue-500"></span>
-            <span className="hidden lg:inline text-[11px]">Navy</span>
+            <span className="hidden lg:inline text-[11px]">{t('header.navy_theme', 'Navy')}</span>
           </button>
           <button
             onClick={() => setTheme('terracotta')}
@@ -86,7 +102,7 @@ const Header: React.FC<HeaderProps> = ({ activeSection, setActiveSection, setSid
             title="Traditional Oodua Terracotta Theme"
           >
             <span className="w-2 h-2 rounded-full bg-amber-600"></span>
-            <span className="hidden lg:inline text-[11px]">Oodua Clay</span>
+            <span className="hidden lg:inline text-[11px]">{t('header.terracotta_theme', 'Oodua Clay')}</span>
           </button>
         </div>
 

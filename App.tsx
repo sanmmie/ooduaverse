@@ -31,7 +31,7 @@ import {
 } from './services/authMockService';
 import { initAuth } from './services/gmailService';
 
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 
 const AppContent: React.FC = () => {
   const [activeSection, setActiveSection] = useState<Section>(Section.DASHBOARD);
@@ -298,14 +298,17 @@ const AppContent: React.FC = () => {
         />
         <AdvertorialSpace setActiveSection={setActiveSection} />
         <main ref={mainScrollRef} className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto overflow-x-hidden">
-          <motion.div
-            key={activeSection}
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          >
-            {renderSection()}
-          </motion.div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeSection}
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {renderSection()}
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
 

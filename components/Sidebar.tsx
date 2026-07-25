@@ -69,6 +69,7 @@ const NavItem: React.FC<{
 };
 
 const Sidebar: React.FC<SidebarProps> = ({ activeSection, setActiveSection, isSidebarOpen, setSidebarOpen, onFeedbackOpen, isGuest }) => {
+  const { lang, toggleLang, t } = useLanguage();
 
   const handleNavItemClick = (section: Section) => {
     setActiveSection(section);
@@ -92,16 +93,16 @@ const Sidebar: React.FC<SidebarProps> = ({ activeSection, setActiveSection, isSi
         onClick={() => setSidebarOpen(false)}
       ></div>
       <aside className={`fixed top-0 left-0 h-full w-64 bg-theme-sidebar/95 backdrop-blur-lg border-r border-theme-border p-4 flex flex-col z-40 transform transition-transform duration-300 md:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-6">
             <div className="text-center w-full">
                 <h1 className="text-3xl font-display text-theme-primary transition-colors duration-300">OoduaVerse</h1>
-                <p className="text-xs text-theme-accent/80 tracking-wider">Powered by DeltaOS</p>
+                <p className="text-xs text-theme-accent/80 tracking-wider font-mono mt-0.5">{t('sidebar.tagline', 'Powered by DeltaOS')}</p>
             </div>
             <button onClick={() => setSidebarOpen(false)} className="md:hidden text-theme-secondary hover:text-theme-primary">
                 <CloseIcon />
             </button>
         </div>
-        <nav className="flex-1">
+        <nav className="flex-1 overflow-y-auto pr-1 custom-scrollbar">
           <ul>
             {navItems.map((item) => {
               const isLocked = isGuest && coreSections.includes(item.section);
@@ -118,17 +119,32 @@ const Sidebar: React.FC<SidebarProps> = ({ activeSection, setActiveSection, isSi
           </ul>
         </nav>
         <div className="mt-auto pt-4 border-t border-theme-border text-center text-xs text-theme-secondary">
+            {/* Quick i18n Language Toggle Button */}
+            <button
+              onClick={toggleLang}
+              className="w-full mb-2.5 py-2 px-3 bg-theme-card hover:bg-yellow-400 hover:text-slate-950 text-theme-primary font-bold rounded-xl transition-all duration-300 border border-theme-border flex items-center justify-between gap-2 shadow-sm cursor-pointer group"
+              title="Toggle interface language"
+            >
+              <div className="flex items-center gap-2">
+                <span className="text-sm">{lang === 'YO' ? '🟢' : '🇳🇬'}</span>
+                <span className="font-mono text-[11px] font-bold">{t('sidebar.language_toggle', 'Language / Èdè')}</span>
+              </div>
+              <span className="text-[11px] font-bold text-theme-accent group-hover:text-slate-950 px-2 py-0.5 rounded bg-theme-main/50 group-hover:bg-slate-950/10">
+                {lang === 'YO' ? 'Yorùbá' : 'English'}
+              </span>
+            </button>
+
             <button
                 onClick={onFeedbackOpen}
-                className="w-full mb-3.5 py-2.5 px-3 bg-theme-card/60 hover:bg-theme-accent hover:text-slate-950 text-theme-primary font-semibold rounded-xl transition-all duration-300 border border-theme-border flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+                className="w-full mb-3.5 py-2 px-3 bg-theme-card/60 hover:bg-theme-accent hover:text-slate-950 text-theme-primary font-semibold rounded-xl transition-all duration-300 border border-theme-border flex items-center justify-center gap-2 shadow-sm cursor-pointer"
             >
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 01.778-.332 48.294 48.294 0 005.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
                 </svg>
-                <span>Report & Suggest</span>
+                <span>{t('sidebar.report', 'Report & Suggest')}</span>
             </button>
-            <p className="mb-1">&copy; {new Date().getFullYear()} OoduaVerse Initiative.</p>
-            <p>A testament to Yorùbá ingenuity.</p>
+            <p className="mb-1">{t('sidebar.copyright', `© ${new Date().getFullYear()} OoduaVerse Initiative.`)}</p>
+            <p className="text-[11px] text-theme-secondary/80">{t('sidebar.ingenuity', 'A testament to Yorùbá ingenuity.')}</p>
         </div>
       </aside>
     </>
