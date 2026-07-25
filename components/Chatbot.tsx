@@ -22,7 +22,7 @@ const Chatbot: React.FC<ChatbotProps> = ({ isOpen, onClose }) => {
         const chatSession = startChat();
         setChat(chatSession);
         setMessages([
-            { role: 'model', text: 'Ẹ kú àbọ̀! Welcome to OoduaVerse. How can I assist you in your journey today?' }
+            { role: 'model', text: 'Ẹ kú àbọ̀! Welcome to OoduaVerse. I am YorubaGPT, your cultural and linguistic assistant. How can I assist you in your journey today?' }
         ]);
     }, []);
 
@@ -69,7 +69,7 @@ const Chatbot: React.FC<ChatbotProps> = ({ isOpen, onClose }) => {
             <header className="flex items-center justify-between p-4 border-b border-slate-800">
                 <div className="flex items-center gap-2">
                     <ChatbotIcon />
-                    <h3 className="text-lg font-bold text-white">OoduaVerse Assistant</h3>
+                    <h3 className="text-lg font-bold text-white">YorubaGPT Assistant</h3>
                 </div>
                 <button onClick={onClose} className="text-slate-400 hover:text-white">
                     <CloseIcon />

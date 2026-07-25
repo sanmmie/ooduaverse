@@ -1,0 +1,77 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Default fallback rule (deny all unhandled paths)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Test connection endpoint for initialization check
+    match /test/connection {
+      allow read: if true;
+    }
+
+    // User Profile: Users can read and write profile with authentication
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create, update: if isSignedIn();
+      allow delete: if isOwner(userId);
+    }
+
+    // Wallet Data: Signed-in users can access wallet data
+    match /wallets/{walletId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isSignedIn();
+    }
+
+    // Ledger Transactions: Signed-in users can record and view transactions
+    match /ledger/{transactionId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isSignedIn();
+    }
+
+    // Community Discussions: Public read, authenticated write
+    match /discussions/{postId} {
+      allow read: if true;
+      allow create, update, delete: if isSignedIn();
+    }
+
+    // Price Alerts: Authenticated-only access
+    match /price_alerts/{alertId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // Oja-Oba City-State Vendor Stalls & Market Onboarding: Public read, authenticated-only write
+    match /oja_vendors/{vendorId} {
+      allow read: if true;
+      allow create, update, delete: if isSignedIn();
+    }
+
+    // City-State Curated Markets & Historical Landmarks: Public read, authenticated-only write
+    match /city_states/{cityId} {
+      allow read: if true;
+      allow create, update, delete: if isSignedIn();
+    }
+  }
+}
+
+
