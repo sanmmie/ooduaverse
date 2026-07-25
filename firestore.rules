@@ -11,14 +11,6 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    function incoming() {
-      return request.resource.data;
-    }
-
-    function existing() {
-      return resource.data;
-    }
-
     // Default fallback rule (deny all unhandled paths)
     match /{document=**} {
       allow read, write: if false;

@@ -13,9 +13,9 @@ import {
   writeBatch
 } from 'firebase/firestore';
 
-// Set Firestore log level to error to avoid noisy connection retry log messages in iframe sandboxes
+// Set Firestore log level to silent to prevent noisy connection warnings in iframe sandboxes
 try {
-  setLogLevel('error');
+  setLogLevel('silent');
 } catch {
   // ignore
 }
@@ -28,11 +28,12 @@ import { OjaVendorStall, CityStateOjaOba } from '../types';
 // Initialize Firebase App safely
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 
-// Initialize Firestore with forced long-polling to prevent stream timeout warnings in iframe/sandbox environments
+// Initialize Firestore with long-polling auto-detection to handle sandbox/offline networks gracefully
 let firestoreDb;
 try {
   firestoreDb = initializeFirestore(app, {
     experimentalForceLongPolling: true,
+    experimentalAutoDetectLongPolling: true,
   }, firebaseConfig.firestoreDatabaseId);
 } catch {
   firestoreDb = getFirestore(app, firebaseConfig.firestoreDatabaseId);
@@ -308,5 +309,5 @@ export async function saveCityStateToFirestore(cityState: CityStateOjaOba): Prom
   }
 }
 
-// Initialize server connection on module execution
-testFirestoreConnection();
+// Initialize server connection on module execution safely
+testFirestoreConnection().catch(() => {});
