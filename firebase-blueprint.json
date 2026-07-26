@@ -1,0 +1,104 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and sovereign passport entity in OoduaVerse",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "avatarId": { "type": "string" },
+        "bio": { "type": "string" },
+        "bannerUrl": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "email", "displayName"]
+    },
+    "Wallet": {
+      "title": "Wallet",
+      "description": "Sovereign 18-decimal precision O-Coin wallet",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "address": { "type": "string" },
+        "balance": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "address", "balance"]
+    },
+    "LedgerTransaction": {
+      "title": "LedgerTransaction",
+      "description": "Immutable hash-chained transaction block on OoduaVerse ledger",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "walletId": { "type": "string" },
+        "type": { "type": "string" },
+        "amount": { "type": "string" },
+        "reference": { "type": "string" },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "previousHash": { "type": "string" },
+        "hash": { "type": "string" }
+      },
+      "required": ["id", "walletId", "type", "amount", "reference"]
+    },
+    "DiscussionPost": {
+      "title": "DiscussionPost",
+      "description": "Community forum discussion post and replies",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "author": { "type": "string" },
+        "category": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "upvotes": { "type": "number" },
+        "replies": { "type": "array" }
+      },
+      "required": ["id", "author", "category", "title", "content"]
+    },
+    "PriceAlert": {
+      "title": "PriceAlert",
+      "description": "User price target alert preference",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "walletId": { "type": "string" },
+        "assetSymbol": { "type": "string" },
+        "targetPrice": { "type": "number" },
+        "condition": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "isTriggered": { "type": "boolean" }
+      },
+      "required": ["id", "walletId", "targetPrice", "condition"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profile collection"
+    },
+    "/wallets/{walletId}": {
+      "schema": { "$ref": "#/entities/Wallet" },
+      "description": "User sovereign wallets"
+    },
+    "/ledger/{transactionId}": {
+      "schema": { "$ref": "#/entities/LedgerTransaction" },
+      "description": "Immutable ledger transaction records"
+    },
+    "/discussions/{postId}": {
+      "schema": { "$ref": "#/entities/DiscussionPost" },
+      "description": "Community discussion posts"
+    },
+    "/price_alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/PriceAlert" },
+      "description": "User target price alerts"
+    }
+  }
+}

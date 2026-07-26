@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="yo" translate="no" class="notranslate">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="google" content="notranslate" />
+    <meta name="googlebot" content="notranslate" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OoduaVerse</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              theme: {
+                main: 'var(--bg-main)',
+                card: 'var(--bg-card)',
+                sidebar: 'var(--bg-sidebar)',
+                header: 'var(--bg-header)',
+                border: 'var(--border-color)',
+                primary: 'var(--text-primary)',
+                secondary: 'var(--text-secondary)',
+                accent: 'var(--text-accent)',
+                accentHover: 'var(--bg-accent-hover)',
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      :root, .theme-navy {
+        --bg-main: #020617; /* slate-950 */
+        --bg-card: #0f172a; /* slate-900 */
+        --bg-sidebar: #0f172a; /* slate-900 */
+        --bg-header: rgba(15, 23, 42, 0.75); /* slate-900/75 */
+        --border-color: #1e293b; /* slate-800 */
+        --text-primary: #f8fafc; /* slate-50 */
+        --text-secondary: #94a3b8; /* slate-400 */
+        --text-accent: #facc15; /* yellow-400 */
+        --bg-accent: #facc15; /* yellow-400 */
+        --bg-accent-hover: #fde047; /* yellow-300 */
+      }
+
+      .theme-terracotta {
+        --bg-main: #1f0804; /* deep warm terracotta clay black */
+        --bg-card: #2e1009; /* warm terracotta brick card */
+        --bg-sidebar: #280d07; /* dark brick sidebar */
+        --bg-header: rgba(46, 16, 9, 0.75); /* translucent warm terracotta */
+        --border-color: #481a10; /* soft clay border */
+        --text-primary: #fef3c7; /* amber-100 cream */
+        --text-secondary: #fcd34d; /* amber-300 soft gold */
+        --text-accent: #fbbf24; /* amber-400 vibrant gold */
+        --bg-accent: #fbbf24; /* amber-400 vibrant gold */
+        --bg-accent-hover: #f59e0b; /* amber-500 rich gold */
+      }
+
+      body {
+        font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background-color: var(--bg-main) !important;
+        color: var(--text-primary) !important;
+        transition: background-color 0.3s ease, color 0.3s ease;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      .font-display {
+        font-family: 'IM Fell English SC', serif;
+      }
+      
+      /* Dynamic theme-aware helper classes */
+      .bg-theme-main { background-color: var(--bg-main); }
+      .bg-theme-card { background-color: var(--bg-card); }
+      .bg-theme-sidebar { background-color: var(--bg-sidebar); }
+      .bg-theme-header { background-color: var(--bg-header); }
+      .border-theme-border { border-color: var(--border-color); }
+      .text-theme-primary { color: var(--text-primary); }
+      .text-theme-secondary { color: var(--text-secondary); }
+      .text-theme-accent { color: var(--text-accent); }
+
+      /* Custom premium scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border-color);
+        border-radius: 9999px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--text-secondary);
+      }
+
+      /* Multi-layered soft glow & card shadow utilities */
+      .shadow-surface {
+        box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4), 0 2px 6px -1px rgba(0, 0, 0, 0.2);
+      }
+      .shadow-glow-accent {
+        box-shadow: 0 0 25px -5px rgba(250, 204, 21, 0.15);
+      }
+
+      /* Premium smooth fade-in with slide animation */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .animate-fade-in {
+        animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        will-change: opacity, transform;
+      }
+
+      /* Bioluminescent subtle organic breathing animation */
+      @keyframes pulseSubtle {
+        0%, 100% {
+          opacity: 0.75;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.03);
+          filter: drop-shadow(0 0 4px var(--text-accent));
+        }
+      }
+      .animate-pulse-subtle {
+        animation: pulseSubtle 3.5s ease-in-out infinite;
+      }
+
+      /* Toast custom keyframes */
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateX(40px) scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0) scale(1);
+        }
+      }
+
+      @keyframes fadeOut {
+        from {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+        to {
+          opacity: 0;
+          transform: translateY(12px) scale(0.9);
+        }
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.29.1"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body class="bg-slate-950 text-slate-200">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
