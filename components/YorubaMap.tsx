@@ -632,6 +632,10 @@ const YorubaMap: React.FC = () => {
   const [isCuratorWizardOpen, setIsCuratorWizardOpen] = useState<boolean>(false);
   const [selectedOjaCityId, setSelectedOjaCityId] = useState<string>('central-oyo');
 
+  // Full Screen Map modal state for touch / mobile / desktop
+  const [isFullScreenMap, setIsFullScreenMap] = useState<boolean>(false);
+  const [isMobileDossierOpen, setIsMobileDossierOpen] = useState<boolean>(false);
+
   const openOjaObaForCity = (subRegionId?: string) => {
     const cityId = subRegionId || selectedLandmark.subRegionId || 'central-oyo';
     setSelectedOjaCityId(cityId);
@@ -1210,7 +1214,7 @@ const YorubaMap: React.FC = () => {
           )}
 
           {/* Interactive Vector Map Container */}
-          <div className="relative aspect-[4/3] w-full bg-theme-main/40 border border-theme-border rounded-2xl overflow-hidden flex items-center justify-center p-2 group transition-all duration-300 shadow-inner">
+          <div className="relative h-[340px] xs:h-[400px] sm:h-[460px] md:h-[500px] lg:h-[560px] w-full bg-theme-main/40 border border-theme-border rounded-2xl overflow-hidden flex items-center justify-center p-2 group transition-all duration-300 shadow-inner select-none touch-none">
             
             {/* Grid Pattern Background */}
             <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>
@@ -1219,48 +1223,56 @@ const YorubaMap: React.FC = () => {
             <svg
               ref={svgRef}
               viewBox="0 0 100 100"
-              className="w-full h-full max-h-[450px] transition-all duration-500 text-theme-accent"
+              className="w-full h-full transition-all duration-500 text-theme-accent cursor-grab active:cursor-grabbing"
             />
 
-            {/* Floating Zoom Controls */}
+            {/* Floating Zoom & Responsiveness Controls */}
             <div className="absolute top-3 right-3 flex flex-col gap-1.5 z-10">
               <button
+                onClick={() => setIsFullScreenMap(true)}
+                className="w-9 h-9 flex items-center justify-center bg-slate-900/90 hover:bg-theme-accent hover:text-slate-950 border border-theme-border/60 rounded-xl text-white font-bold text-xs transition-all duration-200 cursor-pointer backdrop-blur shadow-md"
+                title="Expand Full Screen Map"
+              >
+                ⤢
+              </button>
+              <button
                 onClick={handleZoomIn}
-                className="w-8 h-8 flex items-center justify-center bg-slate-900/90 hover:bg-theme-accent hover:text-slate-950 border border-theme-border/60 rounded-lg text-white font-bold text-sm transition-all duration-200 cursor-pointer backdrop-blur"
+                className="w-9 h-9 flex items-center justify-center bg-slate-900/90 hover:bg-theme-accent hover:text-slate-950 border border-theme-border/60 rounded-xl text-white font-bold text-base transition-all duration-200 cursor-pointer backdrop-blur shadow-md"
                 title="Zoom In"
               >
                 +
               </button>
               <button
                 onClick={handleZoomOut}
-                className="w-8 h-8 flex items-center justify-center bg-slate-900/90 hover:bg-theme-accent hover:text-slate-950 border border-theme-border/60 rounded-lg text-white font-bold text-sm transition-all duration-200 cursor-pointer backdrop-blur"
+                className="w-9 h-9 flex items-center justify-center bg-slate-900/90 hover:bg-theme-accent hover:text-slate-950 border border-theme-border/60 rounded-xl text-white font-bold text-base transition-all duration-200 cursor-pointer backdrop-blur shadow-md"
                 title="Zoom Out"
               >
                 −
               </button>
               <button
                 onClick={handleZoomReset}
-                className="w-8 h-8 flex items-center justify-center bg-slate-900/90 hover:bg-theme-accent hover:text-slate-950 border border-theme-border/60 rounded-lg text-white text-[10px] font-semibold transition-all duration-200 cursor-pointer backdrop-blur animate-fade-in"
+                className="w-9 h-9 flex items-center justify-center bg-slate-900/90 hover:bg-theme-accent hover:text-slate-950 border border-theme-border/60 rounded-xl text-white text-xs font-semibold transition-all duration-200 cursor-pointer backdrop-blur shadow-md"
                 title="Reset View"
               >
                 ⟲
               </button>
             </div>
 
-            {/* Dynamic Glassmorphic Tooltip */}
+            {/* Dynamic Glassmorphic Tooltip (Clamped inside map view) */}
             {hoveredLandmark && (
               <div
-                className="absolute z-20 pointer-events-none bg-slate-950/90 border border-yellow-500/30 rounded-xl p-3 shadow-xl backdrop-blur-md max-w-[200px] transition-opacity duration-200 animate-fade-in"
+                className="absolute z-20 pointer-events-none bg-slate-950/95 border border-yellow-500/40 rounded-xl p-3 shadow-2xl backdrop-blur-md max-w-[210px] transition-all duration-150 animate-fade-in"
                 style={{
-                  left: `${tooltipCoords.x + 12}px`,
-                  top: `${tooltipCoords.y - 45}px`,
+                  left: `${Math.min(Math.max(10, tooltipCoords.x - 100), 240)}px`,
+                  top: `${Math.max(10, tooltipCoords.y - 65)}px`,
                 }}
               >
-                <div className="font-display font-bold text-xs text-yellow-400 mb-0.5">
-                  {hoveredLandmark.yorubaName}
+                <div className="font-display font-bold text-xs text-yellow-400 mb-0.5 flex items-center gap-1">
+                  <span>📍</span>
+                  <span>{hoveredLandmark.yorubaName}</span>
                 </div>
                 <div className="text-[9px] text-slate-400 font-medium mb-1">
-                  {hoveredLandmark.location}
+                  {hoveredLandmark.location} ({hoveredLandmark.state})
                 </div>
                 <p className="text-[10px] text-slate-300 leading-snug font-sans line-clamp-2">
                   {hoveredLandmark.significance}
@@ -1268,23 +1280,55 @@ const YorubaMap: React.FC = () => {
               </div>
             )}
 
-            {/* Floating Map Legend */}
-            <div className="absolute bottom-3 left-3 bg-theme-card/95 border border-theme-border py-1.5 px-2.5 rounded-lg text-[10px] space-y-1 backdrop-blur shadow-md pointer-events-none transition-all duration-300 z-10">
-              <div className="font-semibold text-theme-primary border-b border-theme-border/50 pb-1 mb-1 font-display">Key Landmarks</div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-theme-accent"></span>
-                <span className="text-theme-secondary">Cultural Sites</span>
+            {/* Floating Map Legend (Collapsible / Responsive) */}
+            <div className="absolute bottom-3 left-3 bg-theme-card/95 border border-theme-border py-1.5 px-2.5 rounded-xl text-[10px] space-y-1 backdrop-blur shadow-md pointer-events-none transition-all duration-300 z-10 hidden sm:block">
+              <div className="font-semibold text-theme-primary border-b border-theme-border/50 pb-1 mb-1 font-display flex items-center gap-1">
+                <span>🗺️</span>
+                <span>Sacred Map Ley-Lines</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                <span className="text-theme-secondary">Active / Focused</span>
+                <span className="w-2 h-2 rounded-full bg-theme-accent"></span>
+                <span className="text-theme-secondary">Cultural Heritage Site</span>
               </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                <span className="text-theme-secondary">Active Focus: {selectedLandmark.yorubaName}</span>
+              </div>
+            </div>
+
+            {/* Mobile Quick Action Floating Inspector Sheet (lg:hidden) */}
+            <div className="absolute bottom-3 right-3 left-3 lg:hidden bg-slate-950/90 border border-amber-500/40 rounded-xl p-2.5 shadow-2xl backdrop-blur-md z-10 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 overflow-hidden">
+                <img
+                  src={selectedLandmark.imageUrl}
+                  alt={selectedLandmark.name}
+                  className="w-10 h-10 rounded-lg object-cover shrink-0 border border-amber-500/30"
+                />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-white font-display truncate">
+                    {selectedLandmark.name}
+                  </div>
+                  <div className="text-[10px] font-mono text-amber-400 truncate">
+                    {selectedLandmark.yorubaName} ({selectedLandmark.location})
+                  </div>
+                </div>
+              </div>
+
+              <button
+                onClick={() => {
+                  const dossierEl = document.getElementById('landmark-dossier-panel');
+                  if (dossierEl) dossierEl.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="px-2.5 py-1.5 bg-amber-500 text-slate-950 font-bold font-mono rounded-lg text-[10px] shrink-0 uppercase tracking-wider hover:bg-amber-400 cursor-pointer shadow"
+              >
+                📖 Dossier ↓
+              </button>
             </div>
           </div>
         </div>
 
         {/* Right Side: Landmark Cultural Dossier Panel */}
-        <div className="w-full lg:w-[380px] bg-theme-main/30 border border-theme-border rounded-2xl p-5 flex flex-col space-y-4 transition-all duration-300">
+        <div id="landmark-dossier-panel" className="w-full lg:w-[380px] bg-theme-main/30 border border-theme-border rounded-2xl p-5 flex flex-col space-y-4 transition-all duration-300">
           
           {/* Main header info */}
           <div className="border-b border-theme-border pb-4 space-y-2">
@@ -1567,6 +1611,107 @@ const YorubaMap: React.FC = () => {
         onClose={() => setIsOjaObaModalOpen(false)}
         initialCityStateId={selectedOjaCityId}
       />
+
+      {/* Fullscreen Interactive Map Overlay Modal */}
+      {isFullScreenMap && (
+        <div className="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex flex-col p-3 sm:p-6 animate-fade-in text-left">
+          {/* Header Controls */}
+          <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div className="flex items-center gap-2">
+              <span className="text-xl">🗺️</span>
+              <div>
+                <h3 className="text-base sm:text-lg font-bold font-display text-white">
+                  OoduaVerse Immersive Map: {selectedLandmark.name}
+                </h3>
+                <p className="text-[10px] font-mono text-amber-400">
+                  {selectedLandmark.yorubaName} ({selectedLandmark.location}) • Pinch / Touch Drag Zoom Active
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => openOjaObaForCity()}
+                className="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono font-bold rounded-xl text-xs transition-all shadow"
+              >
+                🏛️ Enter Ọjà-Ọba
+              </button>
+              <button
+                onClick={() => setIsFullScreenMap(false)}
+                className="w-9 h-9 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-base font-bold flex items-center justify-center cursor-pointer"
+                title="Exit Fullscreen Map"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+
+          {/* Fullscreen Vector Viewport */}
+          <div className="flex-1 my-3 bg-slate-900 border border-slate-800 rounded-2xl relative overflow-hidden flex items-center justify-center">
+            {/* Background Grid */}
+            <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>
+
+            <svg
+              ref={svgRef}
+              viewBox="0 0 100 100"
+              className="w-full h-full text-amber-400 cursor-grab active:cursor-grabbing"
+            />
+
+            {/* Floating Controls */}
+            <div className="absolute top-4 right-4 flex flex-col gap-2 z-10">
+              <button
+                onClick={handleZoomIn}
+                className="w-10 h-10 bg-slate-950/90 border border-amber-500/40 text-white font-bold rounded-xl flex items-center justify-center text-lg hover:bg-amber-500 hover:text-slate-950 shadow-xl"
+              >
+                +
+              </button>
+              <button
+                onClick={handleZoomOut}
+                className="w-10 h-10 bg-slate-950/90 border border-amber-500/40 text-white font-bold rounded-xl flex items-center justify-center text-lg hover:bg-amber-500 hover:text-slate-950 shadow-xl"
+              >
+                −
+              </button>
+              <button
+                onClick={handleZoomReset}
+                className="w-10 h-10 bg-slate-950/90 border border-amber-500/40 text-amber-400 font-bold rounded-xl flex items-center justify-center text-xs hover:bg-amber-500 hover:text-slate-950 shadow-xl"
+              >
+                ⟲
+              </button>
+            </div>
+
+            {/* Bottom Info Bar in Fullscreen */}
+            <div className="absolute bottom-4 left-4 right-4 bg-slate-950/90 border border-amber-500/40 p-4 rounded-2xl backdrop-blur-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+              <div>
+                <span className="text-[10px] font-mono font-bold uppercase text-amber-400 tracking-wider block">
+                  {selectedLandmark.category}
+                </span>
+                <div className="text-sm font-bold text-white font-display">
+                  {selectedLandmark.name} ({selectedLandmark.yorubaName})
+                </div>
+                <p className="text-slate-400 text-xs line-clamp-1">
+                  {selectedLandmark.significance}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  onClick={() => handlePronounce(selectedLandmark.yorubaName)}
+                  className="px-3 py-1.5 bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-400 font-mono font-bold rounded-xl text-xs transition-all flex items-center gap-1"
+                >
+                  <SpeakerIcon />
+                  <span>Pronounce</span>
+                </button>
+                <button
+                  onClick={() => setIsFullScreenMap(false)}
+                  className="px-4 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono font-bold rounded-xl text-xs shadow"
+                >
+                  Return to Dashboard
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Curator Onboarding Wizard Modal */}
       <CityStateCuratorWizardModal

@@ -64,41 +64,11 @@ export const CoreSectionGate: React.FC<CoreSectionGateProps> = ({
         onAuthenticated(regResult.user.id);
       }
     } catch (err: any) {
-      // Use console.warn instead of console.error to avoid triggering system crash monitors
-      console.warn(`Sovereign ${providerName} login connection deferred:`, err?.code || err?.message || err);
-      
-      toast.info(
-        `SSO integration is restricted or was cancelled. Generating secure simulated ${providerName} citizen identity passport...`,
-        "Sandbox Passport Fallback",
-        5000
+      console.warn(`Sovereign ${providerName} login error:`, err?.code || err?.message || err);
+      toast.error(
+        `Failed to authenticate with ${providerName}. Please try again.`,
+        "Authentication Error"
       );
-
-      // Atomic sandbox generation to prevent locking user out
-      setTimeout(() => {
-        try {
-          const mockId = `mock-${provider}-${Math.floor(100000 + Math.random() * 900000)}`;
-          const mockEmail = `citizen-${mockId.substring(5)}@ooduaverse.org`;
-          const mockName = `Verified ${providerName} Citizen`;
-          
-          const regResult = simulateAuthAndRegister({
-            provider,
-            providerUserId: mockId,
-            email: mockEmail,
-            displayName: mockName,
-            avatarId: 'olokun',
-            bio: `Sovereign ${providerName} explorer of the OoduaVerse.`
-          });
-          
-          toast.success(
-            `Secure sandbox passport issued for ${regResult.user.displayName}!`,
-            "Passport Issued via Sandbox"
-          );
-          onAuthenticated(regResult.user.id);
-        } catch (fallbackErr: any) {
-          console.warn("Failed sandbox registration fallback:", fallbackErr);
-          toast.error("Emergency login fallback failed. Please try Manual Passport.", "Gateway Error");
-        }
-      }, 1500);
     }
   };
 

@@ -35,25 +35,43 @@ export const initAuth = (
   onAuthFailure?: () => void
 ) => {
   // Load token from sessionStorage as a fallback across refreshes, but keep standard in-memory caching
-  const savedToken = sessionStorage.getItem('ov_gmail_token');
-  if (savedToken) {
-    cachedAccessToken = savedToken;
+  try {
+    const savedToken = sessionStorage.getItem('ov_gmail_token');
+    if (savedToken) {
+      cachedAccessToken = savedToken;
+    }
+  } catch (e) {
+    console.warn('SessionStorage read error:', e);
   }
 
-  return onAuthStateChanged(auth, async (user: User | null) => {
-    if (user) {
-      if (cachedAccessToken) {
-        if (onAuthSuccess) onAuthSuccess(user, cachedAccessToken);
-      } else if (!isSigningIn) {
-        cachedAccessToken = null;
+  return onAuthStateChanged(
+    auth,
+    async (user: User | null) => {
+      try {
+        if (user) {
+          if (cachedAccessToken) {
+            if (onAuthSuccess) onAuthSuccess(user, cachedAccessToken);
+          } else if (!isSigningIn) {
+            cachedAccessToken = null;
+            if (onAuthFailure) onAuthFailure();
+          }
+        } else {
+          cachedAccessToken = null;
+          try {
+            sessionStorage.removeItem('ov_gmail_token');
+          } catch {}
+          if (onAuthFailure) onAuthFailure();
+        }
+      } catch (err) {
+        console.warn('Auth callback exception:', err);
         if (onAuthFailure) onAuthFailure();
       }
-    } else {
-      cachedAccessToken = null;
-      sessionStorage.removeItem('ov_gmail_token');
+    },
+    (error) => {
+      console.warn('Firebase Auth internal observer error caught:', error);
       if (onAuthFailure) onAuthFailure();
     }
-  });
+  );
 };
 
 // Standard Sign In with Google Popup (Uses basic profile scopes - no unverified app warnings for standard sign-in)

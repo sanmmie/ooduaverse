@@ -10,7 +10,6 @@ interface SidebarProps {
   isSidebarOpen: boolean;
   setSidebarOpen: (isOpen: boolean) => void;
   onFeedbackOpen: () => void;
-  isGuest?: boolean;
 }
 
 const navItems = [
@@ -25,21 +24,19 @@ const navItems = [
 ];
 
 const NavItem: React.FC<{
-    // FIX: Changed JSX.Element to React.ReactElement to resolve "Cannot find namespace 'JSX'" error.
     item: { section: Section; icon: React.ReactElement };
     isActive: boolean;
-    isLocked?: boolean;
     onClick: () => void;
-}> = ({ item, isActive, isLocked, onClick }) => {
+}> = ({ item, isActive, onClick }) => {
     const { t } = useLanguage();
     return (
     <li>
         <button
             onClick={onClick}
-            className={`group relative flex items-center justify-between w-full p-3 my-1 rounded-lg transition-all duration-300 cursor-pointer overflow-hidden border border-transparent ${
+            className={`group relative flex items-center justify-between w-full px-3.5 py-2.5 my-1 rounded-xl transition-all duration-200 ease-out cursor-pointer overflow-hidden border ${
                 isActive
-                ? 'bg-theme-accent text-slate-950 shadow-[0_0_20px_rgba(250,204,21,0.45)] font-semibold border-theme-accent/30'
-                : 'text-theme-secondary hover:bg-theme-accent/5 hover:text-theme-accent hover:shadow-[0_0_15px_rgba(250,204,21,0.2)] hover:border-theme-accent/25'
+                ? 'bg-theme-accent text-slate-950 shadow-[0_0_20px_rgba(250,204,21,0.45)] font-bold border-theme-accent scale-[1.02]'
+                : 'text-theme-secondary hover:bg-theme-accent/10 hover:text-theme-accent hover:border-theme-accent/30 active:scale-[0.98]'
             }`}
         >
             {/* Bioluminescent soft glowing orb sliding into view on hover */}
@@ -48,21 +45,11 @@ const NavItem: React.FC<{
             )}
 
             <div className="flex items-center min-w-0 relative z-10">
-                <span className={`w-6 h-6 shrink-0 transition-transform duration-300 group-hover:scale-110 ${isActive ? 'text-slate-950' : 'text-theme-accent/75 group-hover:text-theme-accent animate-pulse-subtle'}`}>
+                <span className={`w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-110 ${isActive ? 'text-slate-950' : 'text-theme-accent/80 group-hover:text-theme-accent'}`}>
                     {item.icon}
                 </span>
-                <span className="ml-4 font-medium text-left truncate">{t(`Section.${item.section}`, item.section)}</span>
+                <span className="ml-3.5 font-semibold text-xs sm:text-sm text-left truncate tracking-tight">{t(`Section.${item.section}`, item.section)}</span>
             </div>
-            {isLocked && (
-                <span 
-                  className={`text-[10px] font-mono leading-none px-1 py-0.5 rounded ml-1.5 shrink-0 select-none relative z-10 ${
-                    isActive ? 'text-slate-950 opacity-80' : 'bg-yellow-500/10 text-yellow-500 border border-yellow-500/20'
-                  }`}
-                  title="Guest Lock"
-                >
-                  🔒
-                </span>
-            )}
         </button>
     </li>
 );
@@ -92,7 +79,7 @@ const Sidebar: React.FC<SidebarProps> = ({ activeSection, setActiveSection, isSi
         className={`fixed inset-0 bg-black/60 z-30 md:hidden transition-opacity duration-300 ${isSidebarOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
         onClick={() => setSidebarOpen(false)}
       ></div>
-      <aside className={`fixed top-0 left-0 h-full w-64 bg-theme-sidebar/95 backdrop-blur-lg border-r border-theme-border p-4 flex flex-col z-40 transform transition-transform duration-300 md:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+      <aside className={`fixed top-0 left-0 h-full w-64 md:static md:h-screen md:sticky md:top-0 md:shrink-0 md:translate-x-0 bg-theme-sidebar/95 backdrop-blur-lg border-r border-theme-border p-4 flex flex-col z-40 md:z-auto transform transition-transform duration-300 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="flex items-center justify-between mb-6">
             <div className="text-center w-full">
                 <h1 className="text-3xl font-display text-theme-primary transition-colors duration-300">OoduaVerse</h1>
@@ -104,18 +91,14 @@ const Sidebar: React.FC<SidebarProps> = ({ activeSection, setActiveSection, isSi
         </div>
         <nav className="flex-1 overflow-y-auto pr-1 custom-scrollbar">
           <ul>
-            {navItems.map((item) => {
-              const isLocked = isGuest && coreSections.includes(item.section);
-              return (
-                <NavItem 
-                  key={item.section}
-                  item={item}
-                  isActive={activeSection === item.section}
-                  isLocked={isLocked}
-                  onClick={() => handleNavItemClick(item.section)}
-                />
-              );
-            })}
+            {navItems.map((item) => (
+              <NavItem 
+                key={item.section}
+                item={item}
+                isActive={activeSection === item.section}
+                onClick={() => handleNavItemClick(item.section)}
+              />
+            ))}
           </ul>
         </nav>
         <div className="mt-auto pt-4 border-t border-theme-border text-center text-xs text-theme-secondary">

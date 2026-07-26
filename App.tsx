@@ -17,6 +17,8 @@ import FeedbackModal from './components/FeedbackModal';
 import { SessionLockModal } from './components/SessionLockModal';
 import { AudioTranscriberModal } from './components/AudioTranscriberModal';
 import { CoreSectionGate } from './components/CoreSectionGate';
+import { GlobalAuthOnboarding } from './components/GlobalAuthOnboarding';
+import { AuthGuard } from './components/AuthGuard';
 import { ChatbotIcon, CloseIcon } from './components/icons/Icons';
 import { ToastProvider } from './components/Toast';
 import { LanguageProvider } from './components/LanguageContext';
@@ -30,6 +32,7 @@ import {
   simulateAuthAndRegister
 } from './services/authMockService';
 import { initAuth } from './services/gmailService';
+import { saveUserToFirestore, saveWalletToFirestore } from './services/firebaseService';
 
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -45,17 +48,10 @@ const AppContent: React.FC = () => {
     return (localStorage.getItem('ooduaverse_theme') as 'navy' | 'terracotta') || 'navy';
   });
 
-  // Track active user ID using authMockService (defaulting to the seeded user)
+  // Track active user ID using authMockService
   const [activeUserId, setActiveUserId] = useState<string>(() => {
     initializeSovereignDatabase();
-    const savedId = localStorage.getItem('ov_active_user_id');
-    if (savedId) {
-      const users = getDbUsers();
-      if (users.some(u => u.id === savedId)) {
-        return savedId;
-      }
-    }
-    return "adeola-akinwande-uuid";
+    return localStorage.getItem('ov_active_user_id') || "";
   });
 
   const [currentUser, setCurrentUser] = useState<DbUser>(() => {
@@ -74,15 +70,19 @@ const AppContent: React.FC = () => {
 
   // Keep state synchronized
   const refreshSession = () => {
-    const savedId = localStorage.getItem('ov_active_user_id') || "adeola-akinwande-uuid";
+    const savedId = localStorage.getItem('ov_active_user_id');
     const users = getDbUsers();
     const wallets = getDbWallets();
     const user = users.find(u => u.id === savedId) || users[0];
     const wallet = wallets.find(w => w.userId === savedId) || wallets[0];
     
-    setActiveUserId(user.id);
-    setCurrentUser(user);
-    setCurrentWallet(wallet);
+    if (user) {
+      setActiveUserId(user.id);
+      setCurrentUser(user);
+    }
+    if (wallet) {
+      setCurrentWallet(wallet);
+    }
   };
 
   // Subscribe to Firebase Authentication State
@@ -91,7 +91,7 @@ const AppContent: React.FC = () => {
       (googleUser, _token) => {
         setIsRealUserAuthenticated(true);
         const users = getDbUsers();
-        let matchedUser = users.find(u => u.email.toLowerCase() === googleUser.email?.toLowerCase());
+        let matchedUser = users.find(u => u.id === googleUser.uid || u.email.toLowerCase() === googleUser.email?.toLowerCase());
 
         let detectedProvider: 'google' | 'facebook' | 'linkedin' = 'google';
         const firebaseProviderId = googleUser.providerData[0]?.providerId;
@@ -102,7 +102,7 @@ const AppContent: React.FC = () => {
         }
 
         if (!matchedUser) {
-          // If no matching profile exists in local DB, create one atomically with our ledger-binding engine
+          // Create user profile atomically on registration
           const result = simulateAuthAndRegister({
             provider: detectedProvider,
             providerUserId: googleUser.uid,
@@ -113,48 +113,33 @@ const AppContent: React.FC = () => {
           });
           matchedUser = result.user;
         } else {
-          // Update matched user details if displayName or bio were default guest values
-          const rawUsers = JSON.parse(localStorage.getItem('ov_users') || '[]');
-          const idx = rawUsers.findIndex((u: any) => u.id === matchedUser!.id);
-          if (idx !== -1) {
-            let updated = false;
-            if (googleUser.displayName && (rawUsers[idx].displayName === 'Guest Explorer' || !rawUsers[idx].displayName)) {
-              rawUsers[idx].displayName = googleUser.displayName;
-              updated = true;
-            }
-            if (rawUsers[idx].bio.includes("sign up or sign in")) {
-              rawUsers[idx].bio = "Authenticated Sovereign Citizen of the OoduaVerse.";
-              updated = true;
-            }
-            if (updated) {
-              localStorage.setItem('ov_users', JSON.stringify(rawUsers));
-              matchedUser = rawUsers[idx];
-            }
+          // Update matched user details if photoURL or displayName are present
+          if (googleUser.photoURL && !matchedUser.customAvatarUrl) {
+            matchedUser.customAvatarUrl = googleUser.photoURL;
+          }
+          if (googleUser.displayName && matchedUser.displayName !== googleUser.displayName) {
+            matchedUser.displayName = googleUser.displayName;
           }
         }
 
-        // Synchronize state with Google/Facebook/LinkedIn Authenticated User
+        // Persist to Firestore
+        saveUserToFirestore(matchedUser).catch(e => console.warn('Firestore save user warning:', e));
+
+        const wallets = getDbWallets();
+        let matchedWallet = wallets.find(w => w.userId === matchedUser!.id);
+        if (!matchedWallet) {
+          matchedWallet = wallets[0];
+        }
+        saveWalletToFirestore(matchedWallet).catch(e => console.warn('Firestore save wallet warning:', e));
+
+        // Synchronize state
         localStorage.setItem('ov_active_user_id', matchedUser.id);
         setActiveUserId(matchedUser.id);
         setCurrentUser(matchedUser);
-
-        const wallets = getDbWallets();
-        const matchedWallet = wallets.find(w => w.userId === matchedUser.id) || wallets[0];
         setCurrentWallet(matchedWallet);
       },
       () => {
         setIsRealUserAuthenticated(false);
-        // No Google Session or logged out, keep/fallback to current or default mock session
-        const savedId = localStorage.getItem('ov_active_user_id');
-        const users = getDbUsers();
-        const wallets = getDbWallets();
-        const idToUse = savedId && users.some(u => u.id === savedId) ? savedId : "adeola-akinwande-uuid";
-        const user = users.find(u => u.id === idToUse) || users[0];
-        const wallet = wallets.find(w => w.userId === idToUse) || wallets[0];
-
-        setActiveUserId(user.id);
-        setCurrentUser(user);
-        setCurrentWallet(wallet);
       }
     );
 
@@ -164,13 +149,15 @@ const AppContent: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem('ov_active_user_id', activeUserId);
-    const users = getDbUsers();
-    const wallets = getDbWallets();
-    const user = users.find(u => u.id === activeUserId);
-    const wallet = wallets.find(w => w.userId === activeUserId);
-    if (user) setCurrentUser(user);
-    if (wallet) setCurrentWallet(wallet);
+    if (activeUserId) {
+      localStorage.setItem('ov_active_user_id', activeUserId);
+      const users = getDbUsers();
+      const wallets = getDbWallets();
+      const user = users.find(u => u.id === activeUserId);
+      const wallet = wallets.find(w => w.userId === activeUserId);
+      if (user) setCurrentUser(user);
+      if (wallet) setCurrentWallet(wallet);
+    }
   }, [activeUserId]);
 
   useEffect(() => {
@@ -192,43 +179,16 @@ const AppContent: React.FC = () => {
     }
   }, [activeSection]);
 
-  // Construct compatible legacy userProfile for sections and header
+  // Construct compatible userProfile for sections and header
   const userProfile: UserProfile = {
-    displayName: currentUser.displayName,
-    bio: currentUser.bio,
-    avatarId: currentUser.avatarId,
-    customAvatarUrl: currentUser.customAvatarUrl,
-    bannerUrl: currentUser.bannerUrl
+    displayName: currentUser ? currentUser.displayName : 'Sovereign Citizen',
+    bio: currentUser ? currentUser.bio : 'Authenticated Citizen of OoduaVerse.',
+    avatarId: currentUser ? currentUser.avatarId : 'olokun',
+    customAvatarUrl: currentUser ? currentUser.customAvatarUrl : undefined,
+    bannerUrl: currentUser ? currentUser.bannerUrl : undefined
   };
-
-  const handleAuthenticated = (userId: string) => {
-    setIsRealUserAuthenticated(true);
-    localStorage.setItem('ov_active_user_id', userId);
-    setActiveUserId(userId);
-    refreshSession();
-  };
-
-  const isGuest = !isRealUserAuthenticated && currentUser.id === "adeola-akinwande-uuid";
 
   const renderSection = () => {
-    const isCoreSection = [
-      Section.CULTURE,
-      Section.LANGUAGE,
-      Section.ECONOMY,
-      Section.LEARNING,
-      Section.MESSENGER
-    ].includes(activeSection);
-
-    if (isGuest && isCoreSection) {
-      return (
-        <CoreSectionGate 
-          section={activeSection} 
-          setActiveSection={setActiveSection} 
-          onAuthenticated={handleAuthenticated} 
-        />
-      );
-    }
-
     switch (activeSection) {
       case Section.DASHBOARD:
         return (
@@ -281,9 +241,9 @@ const AppContent: React.FC = () => {
   };
 
   return (
-    <div className={`min-h-screen bg-theme-main flex flex-col md:flex-row theme-${theme} transition-colors duration-300`}>
-      <Sidebar activeSection={activeSection} setActiveSection={setActiveSection} isSidebarOpen={isSidebarOpen} setSidebarOpen={setSidebarOpen} onFeedbackOpen={() => setFeedbackOpen(true)} isGuest={isGuest} />
-      <div className="flex-1 flex flex-col transition-all duration-300 md:ml-64">
+    <div className={`min-h-screen bg-theme-main grid grid-cols-1 md:grid-cols-[16rem_1fr] theme-${theme} transition-colors duration-300 overflow-x-hidden w-full max-w-full`}>
+      <Sidebar activeSection={activeSection} setActiveSection={setActiveSection} isSidebarOpen={isSidebarOpen} setSidebarOpen={setSidebarOpen} onFeedbackOpen={() => setFeedbackOpen(true)} />
+      <div className="flex flex-col min-w-0 w-full max-w-full overflow-x-hidden min-h-screen">
         <Header 
           activeSection={activeSection} 
           setActiveSection={setActiveSection} 
@@ -295,6 +255,7 @@ const AppContent: React.FC = () => {
           setTheme={setTheme} 
           userProfile={userProfile} 
           isRealUserAuthenticated={isRealUserAuthenticated}
+          onSignOut={() => setIsRealUserAuthenticated(false)}
         />
         <AdvertorialSpace setActiveSection={setActiveSection} />
         <main ref={mainScrollRef} className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto overflow-x-hidden">
@@ -306,7 +267,9 @@ const AppContent: React.FC = () => {
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             >
-              {renderSection()}
+              <AuthGuard isRealUserAuthenticated={isRealUserAuthenticated}>
+                {renderSection()}
+              </AuthGuard>
             </motion.div>
           </AnimatePresence>
         </main>

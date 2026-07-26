@@ -122,16 +122,19 @@ const FeatureCard: React.FC<{
         whileHover={{ scale: 1.02, y: -2 }}
         whileTap={{ scale: 0.98 }}
         onClick={onClick} 
-        className="group relative p-6 rounded-xl bg-theme-card border border-theme-border hover:border-theme-accent/50 transition-all duration-300 overflow-hidden cursor-pointer w-full text-left flex flex-col h-full"
+        className="group relative p-6 sm:p-7 rounded-2xl bg-theme-card/90 backdrop-blur-sm border border-theme-border/80 hover:border-theme-accent/60 transition-all duration-300 overflow-hidden cursor-pointer w-full text-left flex flex-col h-full shadow-surface hover:shadow-glow-accent"
     >
-        <div className={`absolute inset-0 bg-gradient-to-br ${card.bgClass} opacity-50 group-hover:opacity-100 transition-opacity duration-300`}></div>
+        <div className={`absolute inset-0 bg-gradient-to-br ${card.bgClass} opacity-40 group-hover:opacity-100 transition-opacity duration-300`}></div>
         <div className="relative z-10 flex flex-col items-start h-full w-full">
-            <div className="p-3 mb-4 bg-theme-main/50 rounded-lg border border-theme-border text-theme-accent">
+            <div className="p-3.5 mb-5 bg-theme-main/60 rounded-xl border border-theme-border/80 text-theme-accent group-hover:scale-105 transition-transform duration-300 shadow-sm">
                 {card.icon}
             </div>
-            <h3 className="text-lg font-bold text-theme-primary mb-2">{t(sectionKey, card.section)}</h3>
-            <p className="text-sm text-theme-secondary text-left flex-grow">{t(descKey, card.description)}</p>
-            <span className="mt-4 text-xs font-semibold text-theme-accent opacity-0 group-hover:opacity-100 transition-opacity duration-300">{t('btn.explore', 'Explore ➔')}</span>
+            <h3 className="text-lg sm:text-xl font-bold text-theme-primary mb-2 tracking-tight">{t(sectionKey, card.section)}</h3>
+            <p className="text-xs sm:text-sm text-theme-secondary text-left flex-grow leading-relaxed font-medium">{t(descKey, card.description)}</p>
+            <span className="mt-5 text-xs font-bold text-theme-accent opacity-80 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300 flex items-center gap-1">
+              <span>{t('btn.explore', 'Explore')}</span>
+              <span className="text-sm">➔</span>
+            </span>
         </div>
     </motion.button>
 );
@@ -243,14 +246,14 @@ const Dashboard: React.FC<DashboardProps> = ({ setActiveSection, userProfile, is
         {/* Widget 1: Welcome Banner */}
         <motion.div 
           variants={widgetEntranceVariants}
-          className="text-center p-8 rounded-lg bg-theme-card border border-theme-border transition-all duration-300 shadow-sm" 
+          className="text-center p-8 sm:p-10 rounded-2xl bg-theme-card/90 border border-theme-border/80 transition-all duration-300 shadow-surface overflow-hidden relative" 
           style={{backgroundImage: 'url(/src/assets/images/adire_banner_pattern_1784470220430.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundBlendMode: 'overlay'}}
         >
-            <div className="bg-theme-main/80 p-8 rounded-lg transition-all duration-300">
-                <h1 className="text-4xl sm:text-5xl font-display text-theme-primary mb-2">
+            <div className="bg-theme-main/85 p-8 sm:p-10 rounded-xl transition-all duration-300 backdrop-blur-md border border-theme-border/50">
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-display text-theme-primary mb-3 tracking-wide">
                   {t('dash.welcome_banner', 'Welcome to OoduaVerse - Digital Sovereign Nation')}
                 </h1>
-                <p className="max-w-3xl mx-auto text-theme-secondary text-sm sm:text-base leading-relaxed">
+                <p className="max-w-3xl mx-auto text-theme-secondary text-sm sm:text-base leading-relaxed font-medium">
                   {t('dash.banner_desc', 'A boundless, living digital realm where the rich tapestry of Yorùbá heritage not only thrives but intelligently evolves. Connect with citizens, master Yorùbá dialects, trade in Ọjà-Ọba, and preserve ancestral wisdom.')}
                 </p>
             </div>
@@ -259,7 +262,7 @@ const Dashboard: React.FC<DashboardProps> = ({ setActiveSection, userProfile, is
         {/* Widget 2: Dynamic Citizen Passport / Onboarding Widget */}
         <motion.div 
           variants={widgetEntranceVariants}
-          className="p-6 rounded-xl bg-theme-card border border-theme-border flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden transition-all duration-300 shadow-sm"
+          className="p-6 sm:p-8 rounded-2xl bg-theme-card/90 border border-theme-border/80 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden transition-all duration-300 shadow-surface"
         >
           <div className="absolute top-0 right-0 w-32 h-32 bg-yellow-400/5 rounded-full blur-3xl pointer-events-none"></div>
           

@@ -19,7 +19,9 @@ export interface CitizenProfile {
   avatarId: string;
   avatarUrl?: string;
   isVerified?: boolean;
-  mutualFriendsCount: number;
+  isOnline?: boolean;
+  lastActive?: string;
+  mutualFriendsCount?: number;
   location: string;
 }
 

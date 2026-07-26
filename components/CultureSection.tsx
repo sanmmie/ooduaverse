@@ -34,17 +34,22 @@ const CulturalTopicCard: React.FC<CulturalTopicCardProps> = ({ topic, imageUrl, 
     }, [fetchContent]);
 
     return (
-        <div className="bg-theme-card border border-theme-border rounded-xl overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-theme-accent/10 hover:border-theme-accent/30 flex flex-col">
-            <img src={imageUrl} alt={topic} className="w-full h-48 object-cover" referrerPolicy="no-referrer" />
+        <div className="bg-theme-card/90 backdrop-blur-sm border border-theme-border/80 rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-surface hover:border-theme-accent/50 flex flex-col group">
+            <div className="overflow-hidden h-48 relative">
+              <img src={imageUrl} alt={topic} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" referrerPolicy="no-referrer" />
+              <div className="absolute inset-0 bg-gradient-to-t from-theme-card via-transparent to-transparent opacity-80" />
+            </div>
             <div className="p-6 flex-1 flex flex-col">
-                <h3 className="text-2xl font-bold font-display text-theme-accent mb-3">{topic}</h3>
+                <h3 className="text-2xl font-bold font-display text-theme-accent mb-3 tracking-wide">{topic}</h3>
                 <div className="flex-grow">
                     {isLoading ? (
-                        <div className="flex justify-center items-center h-24">
-                            <LoadingSpinner />
+                        <div className="space-y-3 py-2 animate-pulse">
+                            <div className="h-4 bg-theme-main/80 rounded-lg w-full"></div>
+                            <div className="h-4 bg-theme-main/80 rounded-lg w-5/6"></div>
+                            <div className="h-4 bg-theme-main/80 rounded-lg w-4/6"></div>
                         </div>
                     ) : (
-                        <p className="text-theme-secondary leading-relaxed text-sm whitespace-pre-wrap">{content}</p>
+                        <p className="text-theme-secondary leading-relaxed text-sm whitespace-pre-wrap font-medium">{content}</p>
                     )}
                 </div>
             </div>

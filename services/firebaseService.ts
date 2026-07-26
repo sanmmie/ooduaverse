@@ -309,5 +309,140 @@ export async function saveCityStateToFirestore(cityState: CityStateOjaOba): Prom
   }
 }
 
+// ----------------- SOCIAL NETWORK FIRESTORE PERSISTENCE -----------------
+
+export async function fetchSocialPostsFromFirestore(): Promise<any[] | null> {
+  try {
+    const snapshot = await getDocs(collection(db, 'social_posts'));
+    if (snapshot.empty) return null;
+    const posts: any[] = [];
+    snapshot.forEach((docSnap) => {
+      posts.push(docSnap.data());
+    });
+    return posts;
+  } catch (error) {
+    console.warn("Could not fetch social posts from Firestore:", error);
+    return null;
+  }
+}
+
+export async function saveSocialPostToFirestore(post: any): Promise<void> {
+  try {
+    await setDoc(doc(db, 'social_posts', post.id), post, { merge: true });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `social_posts/${post.id}`);
+  }
+}
+
+export async function fetchFriendRequestsFromFirestore(): Promise<any[] | null> {
+  try {
+    const snapshot = await getDocs(collection(db, 'friend_requests'));
+    if (snapshot.empty) return null;
+    const reqs: any[] = [];
+    snapshot.forEach((docSnap) => {
+      reqs.push(docSnap.data());
+    });
+    return reqs;
+  } catch (error) {
+    console.warn("Could not fetch friend requests from Firestore:", error);
+    return null;
+  }
+}
+
+export async function saveFriendRequestToFirestore(req: any): Promise<void> {
+  try {
+    await setDoc(doc(db, 'friend_requests', req.id), req, { merge: true });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `friend_requests/${req.id}`);
+  }
+}
+
+export async function fetchSocialConnectionsFromFirestore(): Promise<any[] | null> {
+  try {
+    const snapshot = await getDocs(collection(db, 'social_connections'));
+    if (snapshot.empty) return null;
+    const conns: any[] = [];
+    snapshot.forEach((docSnap) => {
+      conns.push(docSnap.data());
+    });
+    return conns;
+  } catch (error) {
+    console.warn("Could not fetch social connections from Firestore:", error);
+    return null;
+  }
+}
+
+export async function saveSocialConnectionToFirestore(conn: any): Promise<void> {
+  try {
+    await setDoc(doc(db, 'social_connections', conn.id), conn, { merge: true });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `social_connections/${conn.id}`);
+  }
+}
+
+export async function fetchSocialMessagesFromFirestore(): Promise<any[] | null> {
+  try {
+    const snapshot = await getDocs(collection(db, 'social_messages'));
+    if (snapshot.empty) return null;
+    const msgs: any[] = [];
+    snapshot.forEach((docSnap) => {
+      msgs.push(docSnap.data());
+    });
+    return msgs;
+  } catch (error) {
+    console.warn("Could not fetch social messages from Firestore:", error);
+    return null;
+  }
+}
+
+export async function saveSocialMessageToFirestore(msg: any): Promise<void> {
+  try {
+    await setDoc(doc(db, 'social_messages', msg.id), msg, { merge: true });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `social_messages/${msg.id}`);
+  }
+}
+
+export async function saveContentReportToFirestore(report: {
+  id: string;
+  contentType: 'post' | 'message';
+  contentId: string;
+  reportedContent: string;
+  authorName?: string;
+  reason: string;
+  details?: string;
+  reporterId: string;
+  reporterName: string;
+  timestamp: string;
+}): Promise<void> {
+  try {
+    await setDoc(doc(db, 'content_reports', report.id), report, { merge: true });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `content_reports/${report.id}`);
+  }
+}
+
+export async function updateTypingStatusInFirestore(
+  senderId: string,
+  receiverId: string,
+  isTyping: boolean
+): Promise<void> {
+  try {
+    const docId = `${senderId}_${receiverId}`;
+    await setDoc(
+      doc(db, 'typing_status', docId),
+      {
+        senderId,
+        receiverId,
+        isTyping,
+        updatedAt: Date.now(),
+      },
+      { merge: true }
+    );
+  } catch (error) {
+    // handle or suppress non-critical network hiccups
+  }
+}
+
 // Initialize server connection on module execution safely
 testFirestoreConnection().catch(() => {});

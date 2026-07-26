@@ -179,8 +179,12 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   useEffect(() => {
-    // Set document attribute for language accessibility
+    // Set document attribute for language accessibility and strictly enforce no browser auto-translation
     document.documentElement.lang = lang === 'YO' ? 'yo' : 'en-NG';
+    document.documentElement.setAttribute('translate', 'no');
+    if (!document.documentElement.classList.contains('notranslate')) {
+      document.documentElement.classList.add('notranslate');
+    }
   }, [lang]);
 
   const isYoruba = lang === 'YO';

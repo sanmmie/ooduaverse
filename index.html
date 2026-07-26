@@ -1,8 +1,10 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="yo" translate="no" class="notranslate">
   <head>
     <meta charset="UTF-8" />
+    <meta name="google" content="notranslate" />
+    <meta name="googlebot" content="notranslate" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>OoduaVerse</title>
@@ -30,13 +32,13 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
       :root, .theme-navy {
         --bg-main: #020617; /* slate-950 */
         --bg-card: #0f172a; /* slate-900 */
         --bg-sidebar: #0f172a; /* slate-900 */
-        --bg-header: rgba(2, 6, 23, 0.5); /* slate-950/50 */
+        --bg-header: rgba(15, 23, 42, 0.75); /* slate-900/75 */
         --border-color: #1e293b; /* slate-800 */
         --text-primary: #f8fafc; /* slate-50 */
         --text-secondary: #94a3b8; /* slate-400 */
@@ -46,11 +48,11 @@
       }
 
       .theme-terracotta {
-        --bg-main: #250b06; /* deep rich terracotta clay black */
-        --bg-card: #3a150e; /* warm terracotta brick card */
-        --bg-sidebar: #31100a; /* dark brick sidebar */
-        --bg-header: rgba(37, 11, 6, 0.5); /* translucent warm terracotta */
-        --border-color: #552117; /* soft clay border */
+        --bg-main: #1f0804; /* deep warm terracotta clay black */
+        --bg-card: #2e1009; /* warm terracotta brick card */
+        --bg-sidebar: #280d07; /* dark brick sidebar */
+        --bg-header: rgba(46, 16, 9, 0.75); /* translucent warm terracotta */
+        --border-color: #481a10; /* soft clay border */
         --text-primary: #fef3c7; /* amber-100 cream */
         --text-secondary: #fcd34d; /* amber-300 soft gold */
         --text-accent: #fbbf24; /* amber-400 vibrant gold */
@@ -59,10 +61,12 @@
       }
 
       body {
-        font-family: 'Inter', sans-serif;
+        font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         background-color: var(--bg-main) !important;
         color: var(--text-primary) !important;
         transition: background-color 0.3s ease, color 0.3s ease;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
       }
       .font-display {
         font-family: 'IM Fell English SC', serif;
@@ -78,11 +82,35 @@
       .text-theme-secondary { color: var(--text-secondary); }
       .text-theme-accent { color: var(--text-accent); }
 
+      /* Custom premium scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border-color);
+        border-radius: 9999px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--text-secondary);
+      }
+
+      /* Multi-layered soft glow & card shadow utilities */
+      .shadow-surface {
+        box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4), 0 2px 6px -1px rgba(0, 0, 0, 0.2);
+      }
+      .shadow-glow-accent {
+        box-shadow: 0 0 25px -5px rgba(250, 204, 21, 0.15);
+      }
+
       /* Premium smooth fade-in with slide animation */
       @keyframes fadeIn {
         from {
           opacity: 0;
-          transform: translateY(10px);
+          transform: translateY(12px);
         }
         to {
           opacity: 1;
@@ -90,7 +118,7 @@
         }
       }
       .animate-fade-in {
-        animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         will-change: opacity, transform;
       }
 
@@ -102,8 +130,8 @@
         }
         50% {
           opacity: 1;
-          transform: scale(1.04);
-          filter: drop-shadow(0 0 3px var(--text-accent));
+          transform: scale(1.03);
+          filter: drop-shadow(0 0 4px var(--text-accent));
         }
       }
       .animate-pulse-subtle {

@@ -19,6 +19,7 @@ import {
 import { googleSignIn, facebookSignIn, linkedinSignIn, logoutGmail } from '../services/gmailService';
 import { downloadSovereignIdentityPDF } from '../services/pdfService';
 import { AchievementBadges } from './AchievementBadges';
+import { SovereignRank } from './SovereignRank';
 
 interface IdentitySectionProps {
   currentUser: DbUser;
@@ -605,6 +606,9 @@ const IdentitySection: React.FC<IdentitySectionProps> = ({ currentUser, activeWa
           </div>
         </div>
       </div>
+
+      {/* Sovereign Rank System */}
+      <SovereignRank currentUser={currentUser} activeWallet={activeWallet} />
 
       {/* User Cultural Achievements & Badges Showcase */}
       <AchievementBadges currentUser={currentUser} activeWallet={activeWallet} />

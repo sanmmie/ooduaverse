@@ -605,15 +605,28 @@ export const CityStateCuratorWizardModal: React.FC<CityStateCuratorWizardModalPr
                   ))}
                 </div>
 
-                <div className="space-y-1 pt-1">
-                  <label className="text-[11px] font-mono text-slate-400">Or enter custom Image URL:</label>
-                  <input
-                    type="text"
-                    value={bannerImage}
-                    onChange={e => setBannerImage(e.target.value)}
-                    placeholder="https://..."
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white"
-                  />
+                <div className="space-y-1.5 pt-1">
+                  <label className="text-[11px] font-mono text-slate-400 block">Or upload custom banner image file:</label>
+                  <label className="flex items-center justify-center gap-2 p-3 bg-slate-950 border border-dashed border-slate-700 hover:border-amber-400 rounded-xl text-xs text-amber-300 font-mono cursor-pointer transition-colors">
+                    <span>📁 Select Image File</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          const reader = new FileReader();
+                          reader.onloadend = () => {
+                            if (typeof reader.result === 'string') {
+                              setBannerImage(reader.result);
+                            }
+                          };
+                          reader.readAsDataURL(file);
+                        }
+                      }}
+                    />
+                  </label>
                 </div>
               </div>
 

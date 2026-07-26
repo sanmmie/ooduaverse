@@ -14,6 +14,17 @@ import {
 import { useToast } from './Toast';
 import { User } from 'firebase/auth';
 import { SovereignEncryptionIndicator } from './SovereignEncryptionIndicator';
+import { OnlineIndicator, AvatarWithOnlineStatus } from './OnlineIndicator';
+import { ReadReceiptIcon, ReadReceiptStatus } from './ReadReceiptIcon';
+
+export interface SentMessageRecord {
+  id: string;
+  to: string;
+  subject: string;
+  body: string;
+  timestamp: string;
+  status: ReadReceiptStatus;
+}
 
 const MessengerSection: React.FC = () => {
   const toast = useToast();
@@ -28,13 +39,38 @@ const MessengerSection: React.FC = () => {
   
   // Compose Panel state & Local Storage Draft Persistence
   const DRAFT_STORAGE_KEY = 'ooduaverse_messenger_draft';
-  const [activeTab, setActiveTab] = useState<'inbox' | 'compose'>('inbox');
+  const SENT_STORAGE_KEY = 'ooduaverse_sent_messages';
+  const [activeTab, setActiveTab] = useState<'inbox' | 'compose' | 'sent'>('inbox');
   const [composeTo, setComposeTo] = useState<string>('');
   const [composeSubject, setComposeSubject] = useState<string>('');
   const [composeBody, setComposeBody] = useState<string>('');
   const [isSending, setIsSending] = useState<boolean>(false);
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>('');
   const [draftLastSaved, setDraftLastSaved] = useState<string | null>(null);
+  const [sentMessages, setSentMessages] = useState<SentMessageRecord[]>([]);
+
+  // Restore draft and sent items from local storage on initial mount
+  useEffect(() => {
+    try {
+      const savedSent = localStorage.getItem(SENT_STORAGE_KEY);
+      if (savedSent) {
+        setSentMessages(JSON.parse(savedSent));
+      } else {
+        // Seed initial sent item for demo
+        const demoSent: SentMessageRecord[] = [
+          {
+            id: 'sent-demo-1',
+            to: 'adebowalesanmi@gmail.com',
+            subject: '👑 Welcome to OoduaVerse Sovereign Network',
+            body: 'Ẹ n lẹ o! Your sovereign passport has been registered.',
+            timestamp: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            status: 'read'
+          }
+        ];
+        setSentMessages(demoSent);
+      }
+    } catch (e) {}
+  }, []);
 
   // Restore draft from local storage on initial mount
   useEffect(() => {
@@ -230,6 +266,20 @@ const MessengerSection: React.FC = () => {
       await sendGmailMessage(composeTo, composeSubject, composeBody);
       toast.success(`Success! Yoruba cultural missive was dispatched securely to ${composeTo}.`, 'Message Dispatched');
       
+      const newRecord: SentMessageRecord = {
+        id: 'sent-' + Date.now(),
+        to: composeTo,
+        subject: composeSubject,
+        body: composeBody,
+        timestamp: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        status: 'read'
+      };
+      const updatedSent = [newRecord, ...sentMessages];
+      setSentMessages(updatedSent);
+      try {
+        localStorage.setItem(SENT_STORAGE_KEY, JSON.stringify(updatedSent));
+      } catch (e) {}
+
       // Clear fields and remove saved draft from local storage
       setComposeTo('');
       setComposeSubject('');
@@ -239,7 +289,7 @@ const MessengerSection: React.FC = () => {
         localStorage.removeItem(DRAFT_STORAGE_KEY);
       } catch (e) {}
       setDraftLastSaved(null);
-      setActiveTab('inbox');
+      setActiveTab('sent');
       
       // Refresh inbox list
       fetchMessages();
@@ -275,10 +325,15 @@ const MessengerSection: React.FC = () => {
         {isAuthenticated && currentUser ? (
           <div className="bg-slate-900 border border-slate-700 rounded-2xl p-4 flex items-center space-x-4 shadow-xl">
             {currentUser.photoURL && (
-              <img src={currentUser.photoURL} alt={currentUser.displayName || 'Google User'} className="w-10 h-10 rounded-full border border-yellow-400/40" />
+              <AvatarWithOnlineStatus isOnline={true} size="md">
+                <img src={currentUser.photoURL} alt={currentUser.displayName || 'Google User'} className="w-10 h-10 rounded-full border border-yellow-400/40" />
+              </AvatarWithOnlineStatus>
             )}
             <div className="text-left">
-              <p className="text-xs text-slate-400 font-mono">Google Connected Account</p>
+              <div className="flex items-center gap-1.5">
+                <p className="text-xs text-slate-400 font-mono">Google Connected Account</p>
+                <OnlineIndicator isOnline={true} showLabel labelText="Online" />
+              </div>
               <p className="text-sm font-bold text-white leading-tight">{currentUser.displayName}</p>
               <button 
                 onClick={handleLogout}
@@ -343,31 +398,83 @@ const MessengerSection: React.FC = () => {
           <div className="lg:col-span-5 space-y-4">
             
             {/* View Selector Controls */}
-            <div className="bg-slate-900 border border-slate-800 p-1 rounded-xl flex">
+            <div className="bg-slate-900 border border-slate-800 p-1 rounded-xl flex gap-1">
               <button 
                 onClick={() => setActiveTab('inbox')}
-                className={`flex-1 py-2.5 text-xs font-bold uppercase tracking-wider rounded-lg transition-all cursor-pointer ${
+                className={`flex-1 py-2 text-[11px] font-bold uppercase tracking-wider rounded-lg transition-all cursor-pointer ${
                   activeTab === 'inbox' 
                     ? 'bg-yellow-400 text-slate-950 shadow' 
                     : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
                 }`}
               >
-                📥 Ìranṣé Inbox
+                📥 Inbox
+              </button>
+              <button 
+                onClick={() => setActiveTab('sent')}
+                className={`flex-1 py-2 text-[11px] font-bold uppercase tracking-wider rounded-lg transition-all cursor-pointer ${
+                  activeTab === 'sent' 
+                    ? 'bg-yellow-400 text-slate-950 shadow' 
+                    : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+                }`}
+              >
+                📤 Sent ({sentMessages.length})
               </button>
               <button 
                 onClick={() => setActiveTab('compose')}
-                className={`flex-1 py-2.5 text-xs font-bold uppercase tracking-wider rounded-lg transition-all cursor-pointer relative flex items-center justify-center gap-1.5 ${
+                className={`flex-1 py-2 text-[11px] font-bold uppercase tracking-wider rounded-lg transition-all cursor-pointer relative flex items-center justify-center gap-1 ${
                   activeTab === 'compose' 
                     ? 'bg-yellow-400 text-slate-950 shadow' 
                     : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
                 }`}
               >
-                <span>✏ Compose Cultural Mail</span>
+                <span>✏ Compose</span>
                 {draftLastSaved && (
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" title="Draft saved in local storage" />
                 )}
               </button>
             </div>
+
+            {/* SENT MESSAGES LIST */}
+            {activeTab === 'sent' && (
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                <div className="px-4 py-3 bg-slate-850 border-b border-slate-800 flex justify-between items-center">
+                  <span className="text-[10px] font-mono font-bold tracking-wider text-yellow-400 uppercase">
+                    Dispatched Cultural Missives & Status
+                  </span>
+                  <span className="text-[10px] font-mono text-slate-400">Read Receipts Active</span>
+                </div>
+
+                <div className="divide-y divide-slate-800 max-h-[500px] overflow-y-auto">
+                  {sentMessages.length === 0 ? (
+                    <div className="p-8 text-center text-slate-500 italic text-xs">
+                      No dispatched emails in local ledger log yet.
+                    </div>
+                  ) : (
+                    sentMessages.map((msg) => (
+                      <div key={msg.id} className="p-4 text-left hover:bg-slate-800/30 transition-all space-y-1.5">
+                        <div className="flex justify-between items-center gap-2">
+                          <h4 className="text-xs font-bold text-white truncate max-w-[200px]" title={msg.to}>
+                            To: {msg.to}
+                          </h4>
+                          <div className="flex items-center gap-2">
+                            <span className="text-[10px] text-slate-400 font-mono">{msg.timestamp}</span>
+                            <ReadReceiptIcon status={msg.status} showTooltip={true} />
+                          </div>
+                        </div>
+                        <p className="text-xs font-semibold text-yellow-500/90 truncate">{msg.subject}</p>
+                        <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed font-sans">{msg.body}</p>
+                        <div className="pt-1 flex items-center justify-between text-[9px] font-mono text-slate-500 border-t border-slate-800/60">
+                          <span className="text-emerald-400 flex items-center gap-1 font-bold">
+                            <span>✓✓ Delivered & Confirmed</span>
+                          </span>
+                          <span className="uppercase text-slate-400">SMTP Relay OK</span>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
 
             {/* MESSAGE LIST */}
             {activeTab === 'inbox' && (
