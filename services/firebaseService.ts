@@ -444,5 +444,42 @@ export async function updateTypingStatusInFirestore(
   }
 }
 
+// ----------------- GOOGLE WALLET VAULT FIRESTORE PERSISTENCE -----------------
+
+export interface GoogleWalletVaultPass {
+  id: string;
+  userId: string;
+  walletAddress: string;
+  vaultedBalance: string;
+  passKey: string;
+  qrCodeValue: string;
+  barcodeValue: string;
+  isVaulted: boolean;
+  lastSyncedAt: string;
+  nfcEnabled: boolean;
+}
+
+export async function fetchGoogleWalletPassFromFirestore(userId: string): Promise<GoogleWalletVaultPass | null> {
+  try {
+    const docRef = doc(db, 'google_wallet_passes', userId);
+    const docSnap = await getDoc(docRef);
+    if (docSnap.exists()) {
+      return docSnap.data() as GoogleWalletVaultPass;
+    }
+    return null;
+  } catch (error) {
+    console.warn("Could not fetch Google Wallet pass from Firestore:", error);
+    return null;
+  }
+}
+
+export async function saveGoogleWalletPassToFirestore(pass: GoogleWalletVaultPass): Promise<void> {
+  try {
+    await setDoc(doc(db, 'google_wallet_passes', pass.userId), pass, { merge: true });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `google_wallet_passes/${pass.userId}`);
+  }
+}
+
 // Initialize server connection on module execution safely
 testFirestoreConnection().catch(() => {});

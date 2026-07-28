@@ -179,6 +179,36 @@ const AppContent: React.FC = () => {
     }
   }, [activeSection]);
 
+  // Automatic cleanup function when session lock is activated to protect sensitive data
+  useEffect(() => {
+    if (isSessionLocked) {
+      // 1. Dismiss active modals, drawers, and floating assistants
+      setChatbotOpen(false);
+      setFeedbackOpen(false);
+      setTranscriberOpen(false);
+      setSidebarOpen(false);
+
+      // 2. Purge transient session buffers and sensitive temporary state
+      try {
+        sessionStorage.removeItem('ov_temp_tx_draft');
+        sessionStorage.removeItem('ov_chat_draft');
+        sessionStorage.removeItem('ov_voice_search_query');
+        sessionStorage.removeItem('ov_temp_biometric_stage');
+        sessionStorage.removeItem('ov_pending_pin_buffer');
+
+        // Reset any sensitive password / PIN / token input fields in the DOM
+        const sensitiveInputs = document.querySelectorAll<HTMLInputElement>(
+          'input[type="password"], input[data-sensitive="true"]'
+        );
+        sensitiveInputs.forEach((input) => {
+          input.value = '';
+        });
+      } catch (err) {
+        console.warn('Session lock temporary state cleanup warning:', err);
+      }
+    }
+  }, [isSessionLocked]);
+
   // Construct compatible userProfile for sections and header
   const userProfile: UserProfile = {
     displayName: currentUser ? currentUser.displayName : 'Sovereign Citizen',

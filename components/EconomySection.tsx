@@ -18,6 +18,7 @@ import { TransactionHistory } from './TransactionHistory';
 import { PriceAlertModal } from './PriceAlertModal';
 import { OjaObaCityStateModal } from './OjaObaCityStateModal';
 import { CityStateCuratorWizardModal } from './CityStateCuratorWizardModal';
+import { GoogleWalletVaultModal } from './GoogleWalletVaultModal';
 
 interface EconomySectionProps {
   activeWallet: DbWallet;
@@ -121,6 +122,22 @@ const EconomySection: React.FC<EconomySectionProps> = ({ activeWallet, onTransac
   const [isPriceAlertModalOpen, setIsPriceAlertModalOpen] = useState<boolean>(false);
   const [isOjaObaModalOpen, setIsOjaObaModalOpen] = useState<boolean>(false);
   const [isCuratorWizardOpen, setIsCuratorWizardOpen] = useState<boolean>(false);
+  const [isGoogleWalletModalOpen, setIsGoogleWalletModalOpen] = useState<boolean>(false);
+
+  const handleGoogleWalletVaultUnlock = () => {
+    toast.info("Vaulting 18-decimal O-Coin into Google Wallet & Sovereign Ledger... Unlocking session.", "Google Wallet Vaulting");
+    setTimeout(() => {
+      try {
+        if (typeof window !== 'undefined' && 'navigator' in window && 'vibrate' in navigator) {
+          try { navigator.vibrate([100, 50, 150]); } catch {}
+        }
+        toast.success("O-Coin successfully vaulted in Google Wallet! Sovereign Ledger & DeltaWallet Unlocked.", "Google Wallet Unlocked");
+        onTransactionSuccess();
+      } catch (err: any) {
+        toast.error(`Vaulting error: ${err.message}`, "Vault Failed");
+      }
+    }, 900);
+  };
 
   const selectedFiat = FIAT_CURRENCIES.find((f) => f.code === displayCurrencyCode);
   const numericWalletBalance = parseFloat(activeWallet.balance) || 0;
@@ -251,8 +268,42 @@ const EconomySection: React.FC<EconomySectionProps> = ({ activeWallet, onTransac
             To preserve the integrity of the 18-decimal <span className="text-yellow-400 font-semibold font-mono">O-Coin</span> cultural wealth protocol and access the decentralized Ojá-Oba Marketplace, citizens must verify their sovereign identity via a secure OAuth credentials handshake.
           </p>
 
-          {/* Core OAuth Buttons Stack */}
-          <div className="space-y-4 max-w-xs mx-auto">
+          {/* Core OAuth & Google Wallet Pass Stack */}
+          <div className="space-y-4 max-w-sm mx-auto">
+            {/* Google Wallet O-Coin Vault Button */}
+            <div className="p-4 bg-gradient-to-r from-blue-950/60 via-slate-900 to-indigo-950/60 border-2 border-blue-500/40 rounded-2xl text-left space-y-2 relative overflow-hidden shadow-xl">
+              <div className="absolute top-0 left-0 right-0 h-1 flex">
+                <span className="w-1/4 bg-blue-500 h-full" />
+                <span className="w-1/4 bg-red-500 h-full" />
+                <span className="w-1/4 bg-yellow-400 h-full" />
+                <span className="w-1/4 bg-green-500 h-full" />
+              </div>
+              
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-2">
+                  <span className="text-xl">💳</span>
+                  <div>
+                    <span className="text-xs font-bold text-white font-display block">Google Wallet Vault</span>
+                    <span className="text-[10px] text-blue-300 font-mono">Vault O-Coin & Unlock Session</span>
+                  </div>
+                </div>
+                <span className="text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded font-bold uppercase">
+                  NFC Enabled
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleGoogleWalletVaultUnlock}
+                className="w-full py-3 px-4 bg-gradient-to-r from-blue-600 to-amber-500 hover:from-blue-500 hover:to-amber-400 text-white font-extrabold rounded-xl text-xs uppercase tracking-wider transition-all shadow-lg cursor-pointer flex items-center justify-center space-x-2"
+              >
+                <span>💳</span>
+                <span>Vault O-Coin & Express Unlock</span>
+              </button>
+            </div>
+
+            <div className="text-[11px] text-slate-500 font-mono text-center">or verify via Sovereign Identity Passport</div>
+
             {/* Google OAuth Button */}
             <button
               onClick={() => handleOAuthSignIn('google')}
@@ -516,6 +567,42 @@ const EconomySection: React.FC<EconomySectionProps> = ({ activeWallet, onTransac
                 {getCultureRank(pointsData.total).title}
               </span>
             </div>
+          </div>
+
+          {/* Google Wallet O-Coin Vault Card */}
+          <div className="bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 border border-blue-500/40 rounded-2xl p-5 flex items-center justify-between space-x-4 shadow-2xl shrink-0 min-w-[260px] relative overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-1 flex">
+              <span className="w-1/4 bg-blue-500 h-full" />
+              <span className="w-1/4 bg-red-500 h-full" />
+              <span className="w-1/4 bg-yellow-400 h-full" />
+              <span className="w-1/4 bg-green-500 h-full" />
+            </div>
+
+            <div className="flex items-center space-x-3">
+              <div className="p-3 bg-slate-950 border border-slate-800 rounded-xl text-xl font-bold flex items-center justify-center">
+                💳
+              </div>
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs text-white font-mono font-extrabold">Google Wallet Vault</span>
+                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                </div>
+                <p className="text-sm font-extrabold text-amber-400 tracking-wide font-mono">
+                  Vaulted O-Coin Pass
+                </p>
+                <span className="text-[10px] text-slate-400 block font-mono">
+                  NFC Contactless Ready
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsGoogleWalletModalOpen(true)}
+              className="px-3.5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-extrabold rounded-xl text-xs uppercase tracking-wider transition-all shadow-lg hover:scale-105 cursor-pointer shrink-0"
+            >
+              Vault Pass ↗
+            </button>
           </div>
         </div>
       </div>
@@ -824,6 +911,15 @@ const EconomySection: React.FC<EconomySectionProps> = ({ activeWallet, onTransac
         onCityStateSaved={() => {
           setIsOjaObaModalOpen(true);
         }}
+      />
+
+      {/* Google Wallet Vault Modal */}
+      <GoogleWalletVaultModal
+        isOpen={isGoogleWalletModalOpen}
+        onClose={() => setIsGoogleWalletModalOpen(false)}
+        activeWallet={activeWallet}
+        isRealUserAuthenticated={isRealUserAuthenticated}
+        onVaultSuccess={onTransactionSuccess}
       />
     </div>
   );

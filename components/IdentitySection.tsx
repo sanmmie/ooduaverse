@@ -20,6 +20,7 @@ import { googleSignIn, facebookSignIn, linkedinSignIn, logoutGmail } from '../se
 import { downloadSovereignIdentityPDF } from '../services/pdfService';
 import { AchievementBadges } from './AchievementBadges';
 import { SovereignRank } from './SovereignRank';
+import { BiometricVerificationModal } from './BiometricVerificationModal';
 
 interface IdentitySectionProps {
   currentUser: DbUser;
@@ -31,12 +32,22 @@ const IdentitySection: React.FC<IdentitySectionProps> = ({ currentUser, activeWa
   const toast = useToast();
   
   // Local state for editing the active profile
+  const [activeTab, setActiveTab] = useState<'passport' | 'edit' | 'culture' | 'register'>('passport');
   const [displayName, setDisplayName] = useState(currentUser.displayName);
   const [bio, setBio] = useState(currentUser.bio);
   const [selectedAvatarId, setSelectedAvatarId] = useState(currentUser.avatarId);
   const [customAvatarUrl, setCustomAvatarUrl] = useState<string | undefined>(currentUser.customAvatarUrl);
   const [isCameraModalOpen, setIsCameraModalOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+
+  // States for Biometric Camera Verification
+  const [isBiometricModalOpen, setIsBiometricModalOpen] = useState(false);
+  const [isBiometricVerified, setIsBiometricVerified] = useState<boolean>(() => {
+    return localStorage.getItem(`ov_biometric_verified_${currentUser.id}`) === 'true';
+  });
+  const [biometricKey, setBiometricKey] = useState<string | null>(() => {
+    return localStorage.getItem(`ov_biometric_key_${currentUser.id}`);
+  });
 
   // States for AI Profile Banner generation
   const [selectedMotifsForBanner, setSelectedMotifsForBanner] = useState<string[]>([currentUser.avatarId]);
@@ -86,6 +97,8 @@ const IdentitySection: React.FC<IdentitySectionProps> = ({ currentUser, activeWa
     setOrikiName(currentUser.displayName);
     setOrikiResult(currentUser.oriki || null);
     setAttireResult(currentUser.attire || null);
+    setIsBiometricVerified(localStorage.getItem(`ov_biometric_verified_${currentUser.id}`) === 'true');
+    setBiometricKey(localStorage.getItem(`ov_biometric_key_${currentUser.id}`));
     stopChanting();
   }, [currentUser]);
 
@@ -607,18 +620,76 @@ const IdentitySection: React.FC<IdentitySectionProps> = ({ currentUser, activeWa
         </div>
       </div>
 
-      {/* Sovereign Rank System */}
-      <SovereignRank currentUser={currentUser} activeWallet={activeWallet} />
+      {/* Sovereign Passport Sub-Navigation Tabs */}
+      <div className="flex flex-wrap items-center gap-2 p-1.5 bg-slate-950/90 border border-theme-border/80 rounded-2xl backdrop-blur-md shadow-xl sticky top-2 z-30">
+        <button
+          type="button"
+          onClick={() => setActiveTab('passport')}
+          className={`flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-mono text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 ${
+            activeTab === 'passport'
+              ? 'bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 shadow-lg shadow-amber-500/20 font-black'
+              : 'text-theme-secondary hover:text-white hover:bg-slate-900/60'
+          }`}
+        >
+          <span>🎴</span>
+          <span>Sovereign Passport</span>
+        </button>
 
-      {/* User Cultural Achievements & Badges Showcase */}
-      <AchievementBadges currentUser={currentUser} activeWallet={activeWallet} />
+        <button
+          type="button"
+          onClick={() => setActiveTab('edit')}
+          className={`flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-mono text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 ${
+            activeTab === 'edit'
+              ? 'bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 shadow-lg shadow-amber-500/20 font-black'
+              : 'text-theme-secondary hover:text-white hover:bg-slate-900/60'
+          }`}
+        >
+          <span>✏️</span>
+          <span>Customize Profile</span>
+        </button>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* LEFT COLUMN: OoduaID Card Display & Auth Switcher */}
-        <div className="lg:col-span-5 space-y-6">
-          <h3 className="text-xs font-mono font-bold tracking-widest text-theme-accent uppercase">
-            Active Sovereign passport
-          </h3>
+        <button
+          type="button"
+          onClick={() => setActiveTab('culture')}
+          className={`flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-mono text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 ${
+            activeTab === 'culture'
+              ? 'bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 shadow-lg shadow-amber-500/20 font-black'
+              : 'text-theme-secondary hover:text-white hover:bg-slate-900/60'
+          }`}
+        >
+          <span>👑</span>
+          <span>Cultural Studio</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('register')}
+          className={`flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-mono text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 ${
+            activeTab === 'register'
+              ? 'bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 shadow-lg shadow-amber-500/20 font-black'
+              : 'text-theme-secondary hover:text-white hover:bg-slate-900/60'
+          }`}
+        >
+          <span>📜</span>
+          <span>Citizen Registry</span>
+        </button>
+      </div>
+
+      {/* TAB 1: Sovereign Passport Overview */}
+      {activeTab === 'passport' && (
+        <div className="space-y-8 animate-fade-in">
+          {/* Sovereign Rank System */}
+          <SovereignRank currentUser={currentUser} activeWallet={activeWallet} />
+
+          {/* User Cultural Achievements & Badges Showcase */}
+          <AchievementBadges currentUser={currentUser} activeWallet={activeWallet} />
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* LEFT COLUMN: OoduaID Card Display & Camera Shield */}
+            <div className="lg:col-span-7 space-y-6">
+              <h3 className="text-xs font-mono font-bold tracking-widest text-theme-accent uppercase">
+                Active Sovereign Passport & Camera Shield
+              </h3>
 
           {/* Premium Smart Card Layout */}
           <div className="relative w-full aspect-[1.586/1] bg-slate-950 rounded-2xl border border-theme-border/80 shadow-2xl overflow-hidden group select-none">
@@ -653,6 +724,14 @@ const IdentitySection: React.FC<IdentitySectionProps> = ({ currentUser, activeWa
                         LEDGER BOUND
                       </span>
                     </div>
+                    {isBiometricVerified && (
+                      <div className="flex items-center gap-1.5">
+                        <span className="inline-block w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse"></span>
+                        <span className="text-[9px] font-mono text-teal-300 font-semibold tracking-wider uppercase">
+                          BIOMETRIC BOUND
+                        </span>
+                      </div>
+                    )}
                     {currentUser.oriki && (
                       <div className="flex items-center gap-1.5">
                         <span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
@@ -738,6 +817,56 @@ const IdentitySection: React.FC<IdentitySectionProps> = ({ currentUser, activeWa
             </div>
           </div>
 
+          {/* High Fidelity Biometric Camera Verification Shield Card */}
+          <div className="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 border-2 border-emerald-500/40 rounded-2xl p-5 shadow-2xl space-y-4 relative overflow-hidden">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div className="flex items-center space-x-2.5">
+                <div className="p-2 bg-slate-950 border border-emerald-500/40 rounded-xl text-emerald-400 text-lg flex items-center justify-center shadow">
+                  👁️
+                </div>
+                <div>
+                  <h4 className="text-xs font-bold text-white font-display uppercase tracking-wider">
+                    Biometric Camera Liveness Shield
+                  </h4>
+                  <span className="text-[10px] text-slate-400 font-mono">
+                    High-Value Sovereign Ledger Gate
+                  </span>
+                </div>
+              </div>
+
+              {isBiometricVerified ? (
+                <span className="px-2.5 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  VERIFIED
+                </span>
+              ) : (
+                <span className="px-2.5 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider">
+                  ACTION REQUIRED
+                </span>
+              )}
+            </div>
+
+            <p className="text-xs text-slate-300 leading-relaxed font-sans">
+              Uses browser camera stream to verify physical presence & liveness. Mandated to authorize high-value transactions (&gt;50 O-Coins, Google Wallet & DeltaWallet Vault transfers).
+            </p>
+
+            {isBiometricVerified && biometricKey && (
+              <div className="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-[10px] font-mono space-y-1">
+                <span className="text-slate-500 uppercase block">Active Biometric Hash Signature:</span>
+                <span className="text-emerald-400 font-bold break-all block">{biometricKey}</span>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setIsBiometricModalOpen(true)}
+              className="w-full py-3 px-4 bg-gradient-to-r from-emerald-600 via-teal-600 to-amber-500 hover:from-emerald-500 hover:to-amber-400 text-slate-950 font-black rounded-xl text-xs uppercase tracking-wider transition-all shadow-lg cursor-pointer flex items-center justify-center space-x-2"
+            >
+              <span>👁️</span>
+              <span>{isBiometricVerified ? 'Re-Verify Camera Liveness' : 'Perform Camera Biometric Verification'}</span>
+            </button>
+          </div>
+
           {/* Download Sovereign Identity Button */}
           <button
             id="download-sovereign-id-btn"
@@ -764,7 +893,10 @@ const IdentitySection: React.FC<IdentitySectionProps> = ({ currentUser, activeWa
             </svg>
             <span>Download Sovereign Identity / Àpótí Ìdánimọ̀</span>
           </button>
+        </div>
 
+        {/* RIGHT COLUMN: Connected Logins & Account Switcher */}
+        <div className="lg:col-span-5 space-y-6">
           {/* Connected Logins Status & Actions */}
           <div className="bg-theme-card border border-theme-border p-4 rounded-xl space-y-4">
             <h4 className="text-xs font-mono font-bold tracking-wider text-theme-secondary uppercase border-b border-theme-border/60 pb-2 flex justify-between items-center">
@@ -846,196 +978,13 @@ const IdentitySection: React.FC<IdentitySectionProps> = ({ currentUser, activeWa
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  )}
 
-        {/* RIGHT COLUMN: Settings / Registration Forms */}
-        <div className="lg:col-span-7 space-y-6">
-          
-          {/* SQL Ledger Transaction Trace Console - Cyberpunk design */}
-          {isConsoleOpen && (
-            <div className="bg-black/95 rounded-2xl border border-yellow-500/30 overflow-hidden shadow-2xl font-mono text-xs">
-              <div className="bg-slate-900 px-4 py-2 flex justify-between items-center border-b border-slate-800">
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-red-500/80"></span>
-                  <span className="w-3 h-3 rounded-full bg-yellow-500/80"></span>
-                  <span className="w-3 h-3 rounded-full bg-green-500/80"></span>
-                  <span className="text-theme-accent text-[10px] font-bold uppercase tracking-wider ml-2">DeltaOS Ledger Console & DDL Trace</span>
-                </div>
-                <button 
-                  onClick={() => setConsoleLogs([])}
-                  className="text-[10px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white px-2 py-0.5 rounded border border-slate-700/60 cursor-pointer"
-                >
-                  Clear Log
-                </button>
-              </div>
-              <div className="p-4 space-y-3 max-h-60 overflow-y-auto leading-relaxed">
-                {consoleLogs.length === 0 ? (
-                  <div className="text-slate-500 italic text-[11px]">
-                    {`-- Listening for transactional ACID operations...`} <br/>
-                    {`-- Run a "Weave Banner Art", "Update Profile", or "Register Citizen" action to view pg-DDL triggers.`}
-                  </div>
-                ) : (
-                  consoleLogs.map((log, i) => (
-                    <div key={i} className="space-y-1 border-b border-slate-900/60 pb-1.5 last:border-0 last:pb-0">
-                      <div className="flex justify-between text-[9px] text-slate-500">
-                        <span>[{log.timestamp}] OPERATION TRACE</span>
-                        <span className={`font-bold ${
-                          log.status === 'SUCCESS' ? 'text-emerald-400' : log.status === 'ERROR' ? 'text-red-400' : log.status === 'QUERY' ? 'text-amber-400' : 'text-cyan-400'
-                        }`}>
-                          {log.status}
-                        </span>
-                      </div>
-                      <div className="text-amber-300 font-semibold">{log.command}</div>
-                      <div className="text-slate-300 text-[11px] whitespace-pre-line">{log.details}</div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Registration Form: Become a Citizen */}
-          <div className="bg-theme-card border border-theme-border p-6 rounded-2xl shadow-xl space-y-5">
-            <h3 className="text-lg font-bold text-theme-primary font-display border-b border-theme-border/60 pb-3 flex items-center justify-between">
-              <span className="flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-5 h-5 text-theme-accent">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-9-3.5a3 3 0 11-6 0 3 3 0 016 0zM9 16.5a9 9 0 00-9 9h18a9 9 0 00-9-9z" />
-                </svg>
-                <span>Register New Citizen (Sovereign Bind)</span>
-              </span>
-              <span className="text-[10px] bg-theme-accent/20 text-theme-accent border border-theme-accent/30 px-2 py-0.5 rounded-full font-mono uppercase tracking-wider">
-                Atomic Ledger Link
-              </span>
-            </h3>
-
-            {/* Google Unverified App Resolution Guide */}
-            <div className="bg-amber-950/30 border border-amber-500/30 p-3.5 rounded-xl flex items-start gap-3 text-xs">
-              <span className="text-amber-400 text-lg shrink-0">🛡️</span>
-              <div className="space-y-1">
-                <p className="font-bold text-amber-300 font-mono text-[11px] uppercase tracking-wider">
-                  Google Auth Guidance: Unverified App Warning Resolution
-                </p>
-                <p className="text-slate-300 leading-relaxed text-[11px]">
-                  Standard sign-in now uses <strong>non-sensitive basic profile scopes</strong> to avoid Google's restricted scope flags. If Google displays <em>"Google hasn't verified this app"</em> during testing:
-                </p>
-                <ol className="list-decimal list-inside text-amber-200/90 text-[11px] font-mono space-y-0.5 pl-1">
-                  <li>Click <strong>"Advanced"</strong> at the bottom left of the Google consent window.</li>
-                  <li>Click <strong>"Go to OoduaVerse (unsafe)"</strong> to authorize your login.</li>
-                  <li>Or fill in your name below and click <strong>Register</strong> for instant direct registration.</li>
-                </ol>
-              </div>
-            </div>
-
-            <form onSubmit={handleRegisterUser} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* Full Name */}
-                <div className="space-y-1.5">
-                  <label htmlFor="regName" className="block text-xs font-mono font-bold tracking-wider text-theme-secondary uppercase">
-                    Citizen Display Name
-                  </label>
-                  <input
-                    id="regName"
-                    type="text"
-                    value={regDisplayName}
-                    onChange={(e) => setRegDisplayName(e.target.value)}
-                    placeholder={regProvider === 'google' ? "Auto-fetched from Google Account" : "e.g. Kolawole Oyebanji"}
-                    className="w-full px-4 py-2 bg-theme-main border border-theme-border/80 focus:border-theme-accent rounded-xl text-theme-primary text-xs focus:outline-none transition-all"
-                    required={regProvider !== 'google'}
-                  />
-                </div>
-
-                {/* Email */}
-                <div className="space-y-1.5">
-                  <label htmlFor="regEmail" className="block text-xs font-mono font-bold tracking-wider text-theme-secondary uppercase">
-                    Consolidated Email
-                  </label>
-                  <input
-                    id="regEmail"
-                    type="email"
-                    value={regEmail}
-                    onChange={(e) => setRegEmail(e.target.value)}
-                    placeholder={regProvider === 'google' ? "Auto-fetched from Google Account" : "e.g. kola@yoruba.io"}
-                    className="w-full px-4 py-2 bg-theme-main border border-theme-border/80 focus:border-theme-accent rounded-xl text-theme-primary text-xs focus:outline-none transition-all"
-                    required={regProvider !== 'google'}
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* OAuth Provider */}
-                <div className="space-y-1.5">
-                  <label htmlFor="regProvider" className="block text-xs font-mono font-bold tracking-wider text-theme-secondary uppercase">
-                    SSO Auth Provider Handshake
-                  </label>
-                  <select
-                    id="regProvider"
-                    value={regProvider}
-                    onChange={(e) => setRegProvider(e.target.value as any)}
-                    className="w-full px-4 py-2 bg-theme-main border border-theme-border/80 focus:border-theme-accent rounded-xl text-theme-primary text-xs focus:outline-none transition-all"
-                  >
-                    <option value="google">Sign Up with Google OAuth</option>
-                    <option value="facebook">Sign Up with Facebook Connect</option>
-                    <option value="linkedin">Sign Up with LinkedIn Passport</option>
-                  </select>
-                </div>
-
-                {/* Starting Ancestral Motif */}
-                <div className="space-y-1.5">
-                  <label htmlFor="regAvatar" className="block text-xs font-mono font-bold tracking-wider text-theme-secondary uppercase">
-                    Starting Ancestral Motif
-                  </label>
-                  <select
-                    id="regAvatar"
-                    value={regAvatarId}
-                    onChange={(e) => setRegAvatarId(e.target.value)}
-                    className="w-full px-4 py-2 bg-theme-main border border-theme-border/80 focus:border-theme-accent rounded-xl text-theme-primary text-xs focus:outline-none transition-all"
-                  >
-                    {CULTURAL_MOTIFS.map(m => (
-                      <option key={m.id} value={m.id}>{m.name} ({m.meaning})</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Bio / Narrative */}
-              <div className="space-y-1.5">
-                <label htmlFor="regBio" className="block text-xs font-mono font-bold tracking-wider text-theme-secondary uppercase">
-                  Sovereign Narrative (Bio)
-                </label>
-                <textarea
-                  id="regBio"
-                  value={regBio}
-                  onChange={(e) => setRegBio(e.target.value)}
-                  placeholder="Tell us your lineage, alignment or purpose in the OoduaVerse..."
-                  rows={2}
-                  className="w-full px-4 py-2 bg-theme-main border border-theme-border/80 focus:border-theme-accent rounded-xl text-theme-primary text-xs focus:outline-none transition-all resize-none"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={isRegistering}
-                className="w-full px-6 py-3 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-600 hover:to-yellow-500 text-slate-950 font-black text-xs uppercase tracking-widest rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg cursor-pointer disabled:opacity-50"
-              >
-                {isRegistering ? (
-                  <>
-                    <svg className="animate-spin h-4 w-4 text-slate-950" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    <span>BEGIN TRANSACTION & BIND IMMUTABLE WALLET...</span>
-                  </>
-                ) : (
-                  <>
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span>REGISTER & EMIT WALLET ADDRESS</span>
-                  </>
-                )}
-              </button>
-            </form>
-          </div>
-
+      {/* TAB 2: Customize Profile & Banner Art */}
+      {activeTab === 'edit' && (
+        <div className="max-w-4xl mx-auto space-y-8 animate-fade-in">
           {/* Customize Profile form */}
           <form onSubmit={handleUpdateProfile} className="bg-theme-card border border-theme-border p-6 rounded-2xl shadow-xl space-y-5">
             <h3 className="text-lg font-bold text-theme-primary font-display border-b border-theme-border/60 pb-3 flex items-center gap-2">
@@ -1340,9 +1289,14 @@ const IdentitySection: React.FC<IdentitySectionProps> = ({ currentUser, activeWa
               </button>
             </div>
           </form>
+        </div>
+      )}
 
+      {/* TAB 3: Cultural Studio (Oríki Poetry & Virtual Attire) */}
+      {activeTab === 'culture' && (
+        <div className="max-w-5xl mx-auto space-y-8 animate-fade-in">
           {/* Oríki Ancestral Praise Poetry Generator Card */}
-          <div id="oriki-generator-section" className="bg-theme-card border border-theme-border p-6 rounded-2xl shadow-xl space-y-6 mt-8">
+          <div id="oriki-generator-section" className="bg-theme-card border border-theme-border p-6 rounded-2xl shadow-xl space-y-6">
             <div className="flex items-center gap-3 border-b border-theme-border/60 pb-4">
               <div className="p-2.5 bg-amber-500/10 text-amber-400 rounded-lg">
                 {/* Drum/music traditional icon */}
@@ -1787,7 +1741,198 @@ const IdentitySection: React.FC<IdentitySectionProps> = ({ currentUser, activeWa
             </form>
           </div>
         </div>
-      </div>
+      )}
+
+      {/* TAB 4: Citizen Registry & Ledger Console */}
+      {activeTab === 'register' && (
+        <div className="max-w-4xl mx-auto space-y-8 animate-fade-in">
+          {/* Registration Form: Become a Citizen */}
+          <div className="bg-theme-card border border-theme-border p-6 rounded-2xl shadow-xl space-y-5">
+            <h3 className="text-lg font-bold text-theme-primary font-display border-b border-theme-border/60 pb-3 flex items-center justify-between">
+              <span className="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-5 h-5 text-theme-accent">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-9-3.5a3 3 0 11-6 0 3 3 0 016 0zM9 16.5a9 9 0 00-9 9h18a9 9 0 00-9-9z" />
+                </svg>
+                <span>Register New Citizen (Sovereign Bind)</span>
+              </span>
+              <span className="text-[10px] bg-theme-accent/20 text-theme-accent border border-theme-accent/30 px-2 py-0.5 rounded-full font-mono uppercase tracking-wider">
+                Atomic Ledger Link
+              </span>
+            </h3>
+
+            {/* Google Unverified App Resolution Guide */}
+            <div className="bg-amber-950/30 border border-amber-500/30 p-3.5 rounded-xl flex items-start gap-3 text-xs">
+              <span className="text-amber-400 text-lg shrink-0">🛡️</span>
+              <div className="space-y-1">
+                <p className="font-bold text-amber-300 font-mono text-[11px] uppercase tracking-wider">
+                  Google Auth Guidance: Unverified App Warning Resolution
+                </p>
+                <p className="text-slate-300 leading-relaxed text-[11px]">
+                  Standard sign-in now uses <strong>non-sensitive basic profile scopes</strong> to avoid Google's restricted scope flags. If Google displays <em>"Google hasn't verified this app"</em> during testing:
+                </p>
+                <ol className="list-decimal list-inside text-amber-200/90 text-[11px] font-mono space-y-0.5 pl-1">
+                  <li>Click <strong>"Advanced"</strong> at the bottom left of the Google consent window.</li>
+                  <li>Click <strong>"Go to OoduaVerse (unsafe)"</strong> to authorize your login.</li>
+                  <li>Or fill in your name below and click <strong>Register</strong> for instant direct registration.</li>
+                </ol>
+              </div>
+            </div>
+
+            <form onSubmit={handleRegisterUser} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Full Name */}
+                <div className="space-y-1.5">
+                  <label htmlFor="regName" className="block text-xs font-mono font-bold tracking-wider text-theme-secondary uppercase">
+                    Citizen Display Name
+                  </label>
+                  <input
+                    id="regName"
+                    type="text"
+                    value={regDisplayName}
+                    onChange={(e) => setRegDisplayName(e.target.value)}
+                    placeholder={regProvider === 'google' ? "Auto-fetched from Google Account" : "e.g. Kolawole Oyebanji"}
+                    className="w-full px-4 py-2 bg-theme-main border border-theme-border/80 focus:border-theme-accent rounded-xl text-theme-primary text-xs focus:outline-none transition-all"
+                    required={regProvider !== 'google'}
+                  />
+                </div>
+
+                {/* Email */}
+                <div className="space-y-1.5">
+                  <label htmlFor="regEmail" className="block text-xs font-mono font-bold tracking-wider text-theme-secondary uppercase">
+                    Consolidated Email
+                  </label>
+                  <input
+                    id="regEmail"
+                    type="email"
+                    value={regEmail}
+                    onChange={(e) => setRegEmail(e.target.value)}
+                    placeholder={regProvider === 'google' ? "Auto-fetched from Google Account" : "e.g. kola@yoruba.io"}
+                    className="w-full px-4 py-2 bg-theme-main border border-theme-border/80 focus:border-theme-accent rounded-xl text-theme-primary text-xs focus:outline-none transition-all"
+                    required={regProvider !== 'google'}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* OAuth Provider */}
+                <div className="space-y-1.5">
+                  <label htmlFor="regProvider" className="block text-xs font-mono font-bold tracking-wider text-theme-secondary uppercase">
+                    SSO Auth Provider Handshake
+                  </label>
+                  <select
+                    id="regProvider"
+                    value={regProvider}
+                    onChange={(e) => setRegProvider(e.target.value as any)}
+                    className="w-full px-4 py-2 bg-theme-main border border-theme-border/80 focus:border-theme-accent rounded-xl text-theme-primary text-xs focus:outline-none transition-all"
+                  >
+                    <option value="google">Sign Up with Google OAuth</option>
+                    <option value="facebook">Sign Up with Facebook Connect</option>
+                    <option value="linkedin">Sign Up with LinkedIn Passport</option>
+                  </select>
+                </div>
+
+                {/* Starting Ancestral Motif */}
+                <div className="space-y-1.5">
+                  <label htmlFor="regAvatar" className="block text-xs font-mono font-bold tracking-wider text-theme-secondary uppercase">
+                    Starting Ancestral Motif
+                  </label>
+                  <select
+                    id="regAvatar"
+                    value={regAvatarId}
+                    onChange={(e) => setRegAvatarId(e.target.value)}
+                    className="w-full px-4 py-2 bg-theme-main border border-theme-border/80 focus:border-theme-accent rounded-xl text-theme-primary text-xs focus:outline-none transition-all"
+                  >
+                    {CULTURAL_MOTIFS.map(m => (
+                      <option key={m.id} value={m.id}>{m.name} ({m.meaning})</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Bio / Narrative */}
+              <div className="space-y-1.5">
+                <label htmlFor="regBio" className="block text-xs font-mono font-bold tracking-wider text-theme-secondary uppercase">
+                  Sovereign Narrative (Bio)
+                </label>
+                <textarea
+                  id="regBio"
+                  value={regBio}
+                  onChange={(e) => setRegBio(e.target.value)}
+                  placeholder="Tell us your lineage, alignment or purpose in the OoduaVerse..."
+                  rows={2}
+                  className="w-full px-4 py-2 bg-theme-main border border-theme-border/80 focus:border-theme-accent rounded-xl text-theme-primary text-xs focus:outline-none transition-all resize-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={isRegistering}
+                className="w-full px-6 py-3 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-600 hover:to-yellow-500 text-slate-950 font-black text-xs uppercase tracking-widest rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg cursor-pointer disabled:opacity-50"
+              >
+                {isRegistering ? (
+                  <>
+                    <svg className="animate-spin h-4 w-4 text-slate-950" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span>BEGIN TRANSACTION & BIND IMMUTABLE WALLET...</span>
+                  </>
+                ) : (
+                  <>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>REGISTER & EMIT WALLET ADDRESS</span>
+                  </>
+                )}
+              </button>
+            </form>
+          </div>
+
+          {/* SQL Ledger Transaction Trace Console - Cyberpunk design */}
+          {isConsoleOpen && (
+            <div className="bg-black/95 rounded-2xl border border-yellow-500/30 overflow-hidden shadow-2xl font-mono text-xs">
+              <div className="bg-slate-900 px-4 py-2 flex justify-between items-center border-b border-slate-800">
+                <div className="flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-red-500/80"></span>
+                  <span className="w-3 h-3 rounded-full bg-yellow-500/80"></span>
+                  <span className="w-3 h-3 rounded-full bg-green-500/80"></span>
+                  <span className="text-theme-accent text-[10px] font-bold uppercase tracking-wider ml-2">DeltaOS Ledger Console & DDL Trace</span>
+                </div>
+                <button 
+                  onClick={() => setConsoleLogs([])}
+                  className="text-[10px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white px-2 py-0.5 rounded border border-slate-700/60 cursor-pointer"
+                >
+                  Clear Log
+                </button>
+              </div>
+              <div className="p-4 space-y-3 max-h-60 overflow-y-auto leading-relaxed">
+                {consoleLogs.length === 0 ? (
+                  <div className="text-slate-500 italic text-[11px]">
+                    {`-- Listening for transactional ACID operations...`} <br/>
+                    {`-- Run a "Weave Banner Art", "Update Profile", or "Register Citizen" action to view pg-DDL triggers.`}
+                  </div>
+                ) : (
+                  consoleLogs.map((log, i) => (
+                    <div key={i} className="space-y-1 border-b border-slate-900/60 pb-1.5 last:border-0 last:pb-0">
+                      <div className="flex justify-between text-[9px] text-slate-500">
+                        <span>[{log.timestamp}] OPERATION TRACE</span>
+                        <span className={`font-bold ${
+                          log.status === 'SUCCESS' ? 'text-emerald-400' : log.status === 'ERROR' ? 'text-red-400' : log.status === 'QUERY' ? 'text-amber-400' : 'text-cyan-400'
+                        }`}>
+                          {log.status}
+                        </span>
+                      </div>
+                      <div className="text-amber-300 font-semibold">{log.command}</div>
+                      <div className="text-slate-300 text-[11px] whitespace-pre-line">{log.details}</div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Device Camera Modal */}
       <CameraAvatarModal
@@ -1795,6 +1940,19 @@ const IdentitySection: React.FC<IdentitySectionProps> = ({ currentUser, activeWa
         userId={currentUser.id}
         onClose={() => setIsCameraModalOpen(false)}
         onPhotoSaved={handlePhotoSaved}
+      />
+
+      {/* Biometric Camera Liveness Modal */}
+      <BiometricVerificationModal
+        isOpen={isBiometricModalOpen}
+        userId={currentUser.id}
+        userName={currentUser.displayName}
+        onClose={() => setIsBiometricModalOpen(false)}
+        onVerified={(key) => {
+          setIsBiometricVerified(true);
+          setBiometricKey(key);
+          onRefreshSession();
+        }}
       />
     </div>
   );
