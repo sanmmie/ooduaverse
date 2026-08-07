@@ -55,7 +55,7 @@ const NavItem: React.FC<{
 );
 };
 
-const Sidebar: React.FC<SidebarProps> = ({ activeSection, setActiveSection, isSidebarOpen, setSidebarOpen, onFeedbackOpen, isGuest }) => {
+const Sidebar: React.FC<SidebarProps> = ({ activeSection, setActiveSection, isSidebarOpen, setSidebarOpen, onFeedbackOpen }) => {
   const { lang, toggleLang, t } = useLanguage();
 
   const handleNavItemClick = (section: Section) => {

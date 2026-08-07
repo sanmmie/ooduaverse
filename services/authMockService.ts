@@ -152,140 +152,38 @@ export function generateOCoinAddressOnClient(userId: string): string {
  * Initial Seeding of Database state in LocalStorage if empty.
  */
 export function initializeSovereignDatabase(): void {
-  // Migration or force-override of the default stale "Adéolá Akínwándé" mock name
-  const existingUsersStr = localStorage.getItem('ov_users');
-  if (existingUsersStr) {
-    try {
-      const parsed: DbUser[] = JSON.parse(existingUsersStr);
-      let migrated = false;
-      parsed.forEach(u => {
-        if (u.id === "adeola-akinwande-uuid" && u.displayName === "Adéolá Akínwándé") {
-          u.displayName = "Guest Explorer";
-          u.bio = "Sovereign explorer of the OoduaVerse. Please sign up or sign in to bind your real digital identity.";
-          migrated = true;
-        }
-      });
-      if (migrated) {
-        localStorage.setItem('ov_users', JSON.stringify(parsed));
-      }
-    } catch (e) {
-      // Ignore migration errors
-    }
-  }
-
+  // Ensure default storage structures exist
   if (!localStorage.getItem('ov_users')) {
-    // Seed default User: Guest Explorer
-    const defaultUserId = "adeola-akinwande-uuid";
-    const defaultWalletId = "adeola-wallet-uuid";
-    
-    const users: DbUser[] = [{
-      id: defaultUserId,
-      email: "adebowalesanmi@gmail.com",
-      displayName: "Guest Explorer",
-      avatarId: "olokun",
-      bio: "Sovereign explorer of the OoduaVerse. Please sign up or sign in to bind your real digital identity.",
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    }];
-
-    const providers: DbOAuthProvider[] = [{
-      id: "adeola-google-oauth-uuid",
-      userId: defaultUserId,
-      provider: "google",
-      providerUserId: "google-oauth-109348123984",
-      accessToken: "mock-google-token-xyz-123",
-      refreshToken: "mock-google-refresh-token",
-      tokenExpiresAt: new Date(Date.now() + 3600 * 1000).toISOString(),
-      createdAt: new Date().toISOString()
-    }];
-
-    const wallets: DbWallet[] = [{
-      id: defaultWalletId,
-      userId: defaultUserId,
-      address: "0xO4E23C9F2A1098B3C76543D7189A08B273FE7F68",
-      balance: fromBigIntAmount(4280750000000000000000n), // 4,280.75 O-Coins initial seed
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    }];
-
-    const now = Date.now();
-    const ledgerTransactions: DbLedgerTransaction[] = [
-      {
-        id: "txn-seed-1",
-        walletId: defaultWalletId,
-        type: "MINT",
-        amount: fromBigIntAmount(4000000000000000000000n), // 4,000.00
-        reference: "MINT-SEED-98432-INIT",
-        description: "Sovereign O-Coin genesis wallet provisioning",
-        createdAt: new Date(now - 86400000 * 3).toISOString()
-      },
-      {
-        id: "txn-seed-2",
-        walletId: defaultWalletId,
-        type: "CREDIT",
-        amount: fromBigIntAmount(150000000000000000000n), // 150.00
-        reference: "MINT-DIVIDEND-82391",
-        description: "Daily Citizen Cultural Dividend claimed",
-        createdAt: new Date(now - 86400000 * 2).toISOString()
-      },
-      {
-        id: "txn-seed-3",
-        walletId: defaultWalletId,
-        type: "DEBIT",
-        amount: fromBigIntAmount(45000000000000000000n), // 45.00
-        reference: "PURCHASE-OJA-101-492",
-        description: "Acquisition of Ìgbà Olókun Sacred Artifact",
-        createdAt: new Date(now - 86400000 * 1).toISOString()
-      },
-      {
-        id: "txn-seed-4",
-        walletId: defaultWalletId,
-        type: "CREDIT",
-        amount: fromBigIntAmount(200000000000000000000n), // 200.00
-        reference: "BONUS-ORIKI-MODULE-77",
-        description: "Yoruba Oriki Lineage Mastery Reward",
-        createdAt: new Date(now - 3600000 * 5).toISOString()
-      },
-      {
-        id: "txn-seed-5",
-        walletId: defaultWalletId,
-        type: "DEBIT",
-        amount: fromBigIntAmount(24250000000000000000n), // 24.25
-        reference: "FEE-OODUA-ID-PASSPORT-02",
-        description: "Sovereign Passport Identity Ledger Verification",
-        createdAt: new Date(now - 3600000 * 1).toISOString()
-      }
-    ];
-
-    localStorage.setItem('ov_users', JSON.stringify(users));
-    localStorage.setItem('ov_providers', JSON.stringify(providers));
-    localStorage.setItem('ov_wallets', JSON.stringify(wallets));
-    localStorage.setItem('ov_ledger', JSON.stringify(ledgerTransactions));
-
-    // Async seed to live Firestore
-    saveUserToFirestore(users[0]).catch(e => console.warn('Firestore seed user error:', e));
-    saveWalletToFirestore(wallets[0]).catch(e => console.warn('Firestore seed wallet error:', e));
-    batchSaveLedgerToFirestore(ledgerTransactions).catch(e => console.warn('Firestore seed ledger error:', e));
-  } else {
-    // Attempt async pull from Firestore to synchronize server data
-    fetchUsersFromFirestore().then(fsUsers => {
-      if (fsUsers && fsUsers.length > 0) {
-        localStorage.setItem('ov_users', JSON.stringify(fsUsers));
-      }
-    }).catch(e => console.warn('Firestore fetch users sync error:', e));
-
-    fetchWalletsFromFirestore().then(fsWallets => {
-      if (fsWallets && fsWallets.length > 0) {
-        localStorage.setItem('ov_wallets', JSON.stringify(fsWallets));
-      }
-    }).catch(e => console.warn('Firestore fetch wallets sync error:', e));
-
-    fetchLedgerFromFirestore().then(fsLedger => {
-      if (fsLedger && fsLedger.length > 0) {
-        localStorage.setItem('ov_ledger', JSON.stringify(fsLedger));
-      }
-    }).catch(e => console.warn('Firestore fetch ledger sync error:', e));
+    localStorage.setItem('ov_users', JSON.stringify([]));
   }
+  if (!localStorage.getItem('ov_providers')) {
+    localStorage.setItem('ov_providers', JSON.stringify([]));
+  }
+  if (!localStorage.getItem('ov_wallets')) {
+    localStorage.setItem('ov_wallets', JSON.stringify([]));
+  }
+  if (!localStorage.getItem('ov_ledger')) {
+    localStorage.setItem('ov_ledger', JSON.stringify([]));
+  }
+
+  // Attempt async pull from Firestore to synchronize server data
+  fetchUsersFromFirestore().then(fsUsers => {
+    if (fsUsers && fsUsers.length > 0) {
+      localStorage.setItem('ov_users', JSON.stringify(fsUsers));
+    }
+  }).catch(e => console.warn('Firestore fetch users sync error:', e));
+
+  fetchWalletsFromFirestore().then(fsWallets => {
+    if (fsWallets && fsWallets.length > 0) {
+      localStorage.setItem('ov_wallets', JSON.stringify(fsWallets));
+    }
+  }).catch(e => console.warn('Firestore fetch wallets sync error:', e));
+
+  fetchLedgerFromFirestore().then(fsLedger => {
+    if (fsLedger && fsLedger.length > 0) {
+      localStorage.setItem('ov_ledger', JSON.stringify(fsLedger));
+    }
+  }).catch(e => console.warn('Firestore fetch ledger sync error:', e));
 }
 
 // Database helper retrievers

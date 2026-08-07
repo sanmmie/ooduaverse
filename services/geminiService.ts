@@ -520,10 +520,10 @@ export const generateMilestoneDeepDive = async (title: string, era: string, desc
 /**
  * Generates a warm, authentic, personalized 1-sentence Yoruba greeting.
  */
-export const generateYorubaGreeting = async (displayName: string, isGuest: boolean, timeOfDay: 'morning' | 'afternoon' | 'evening' | 'night'): Promise<string> => {
+export const generateYorubaGreeting = async (displayName: string, isGuest: boolean = false, timeOfDay: 'morning' | 'afternoon' | 'evening' | 'night' = 'morning'): Promise<string> => {
     try {
         const greetingPrefix = timeOfDay === 'morning' ? 'Ẹ kú àárọ̀' : timeOfDay === 'afternoon' ? 'Ẹ kú ọ̀sán' : timeOfDay === 'evening' ? 'Ẹ kú ìrọ̀lẹ́' : 'Ẹ kú alẹ́';
-        const roleText = isGuest ? 'Arìnrìn-àjò (Explorer)' : 'Ọmọ Alálẹ̀ (Citizen)';
+        const roleText = 'Ọmọ Alálẹ̀ (Citizen)';
         
         const prompt = `You are YorubaGPT, an expert in Yorùbá linguistics and culture. Generate a beautiful, warm, personalized 1-sentence welcoming greeting in fluent, authentic Yorùbá. Ensure all tonal (diacritic) marks are 100% correct.
         
@@ -546,21 +546,13 @@ export const generateYorubaGreeting = async (displayName: string, isGuest: boole
         
         // Dynamic premium formulaic fallbacks
         if (timeOfDay === 'morning') {
-            return isGuest 
-                ? `Ẹ kú àárọ̀ o, ${displayName}! Káàbọ̀ sí OoduaVerse. Gba ìwé-pásípọ̀ rẹ láti bẹ̀rẹ̀ ìrìn-àjò gíga yìí.`
-                : `Ẹ kú àárọ̀, tọ̀yàyà-tọ̀yàyà ${displayName}! Ṣé dáadáa ni o jí lónìí? Káàbọ̀ sí OoduaVerse, ilé rẹ.`;
+            return `Ẹ kú àárọ̀, tọ̀yàyà-tọ̀yàyà ${displayName}! Ṣé dáadáa ni o jí lónìí? Káàbọ̀ sí OoduaVerse, ilé rẹ.`;
         } else if (timeOfDay === 'afternoon') {
-            return isGuest
-                ? `Ẹ kú ọ̀sán o, ${displayName}! Káàbọ̀ sí OoduaVerse. Ìrìn-àjò rẹ yóò bọ́ sí rere.`
-                : `Ẹ kú ọ̀sán, ọmọ ọlọ́lá ${displayName}! A dúpẹ́ fún ìtìlẹ́yìn rẹ nínú àṣà wa lónìí.`;
+            return `Ẹ kú ọ̀sán, ọmọ ọlọ́lá ${displayName}! A dúpẹ́ fún ìtìlẹ́yìn rẹ nínú àṣà wa lónìí.`;
         } else if (timeOfDay === 'evening') {
-            return isGuest
-                ? `Ẹ kú ìrọ̀lẹ́, kábọ̀ sí OoduaVerse, ${displayName}. Darapọ̀ mọ́ àwọn ọmọ alálẹ̀ lónìí.`
-                : `Ẹ kú ìrọ̀lẹ́, ọlọ́lá ${displayName}! Àlàáfíà àti ayọ̀ fún ọ nínú ọgbọ́n àwọn àgbà.`;
+            return `Ẹ kú ìrọ̀lẹ́, ọlọ́lá ${displayName}! Àlàáfíà àti ayọ̀ fún ọ nínú ọgbọ́n àwọn àgbà.`;
         } else {
-            return isGuest
-                ? `Ẹ kú alẹ́ o, ${displayName}! Káàbọ̀ sí ibi ààbò ti OoduaVerse ní alẹ́ yìí.`
-                : `Ẹ kú alẹ́ o, ${displayName}! Kí orí rẹ gbè ọ́ nígbà tí o rìn nínú rẹ́mú-rẹ́mú ìmọ̀ yìí.`;
+            return `Ẹ kú alẹ́ o, ${displayName}! Kí orí rẹ gbè ọ́ nígbà tí o rìn nínú rẹ́mú-rẹ́mú ìmọ̀ yìí.`;
         }
     }
 };

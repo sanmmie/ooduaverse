@@ -149,6 +149,8 @@ export interface ChatMessage {
 }
 
 export interface UserProfile {
+  id?: string;
+  email?: string;
   displayName: string;
   bio: string;
   avatarId: string;

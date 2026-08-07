@@ -183,9 +183,9 @@ const Dashboard: React.FC<DashboardProps> = ({ setActiveSection, userProfile, is
       else if (hour >= 16 && hour < 22) timeOfDay = 'evening';
       else if (hour >= 22 || hour < 5) timeOfDay = 'night';
 
-      const displayName = isRealUserAuthenticated ? userProfile.displayName : 'Arìnrìn-àjò';
+      const displayName = userProfile.displayName || 'Citizen';
       
-      const text = await generateYorubaGreeting(displayName, !isRealUserAuthenticated, timeOfDay);
+      const text = await generateYorubaGreeting(displayName, false, timeOfDay);
       setSpokenText(text);
       
       const audioData = await generateTextToSpeech(text);
@@ -277,27 +277,14 @@ const Dashboard: React.FC<DashboardProps> = ({ setActiveSection, userProfile, is
                 {activeAvatar.render("w-14 h-14")}
               </div>
 
-              {/* Little status badge indicator */}
-              <span className={`absolute bottom-0 right-0 block h-4 w-4 rounded-full border-2 border-theme-card shadow-sm ${
-                isRealUserAuthenticated ? 'bg-emerald-500' : 'bg-yellow-500 animate-[bounce_1.5s_infinite]'
-              }`} />
+              {/* Status badge indicator */}
+              <span className="absolute bottom-0 right-0 block h-4 w-4 rounded-full border-2 border-theme-card shadow-sm bg-emerald-500" />
             </div>
 
             <div className="flex-grow">
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1.5">
-                <span className={`text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full border ${
-                  isRealUserAuthenticated 
-                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' 
-                    : 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20'
-                }`}>
-                  {isRealUserAuthenticated ? 'Verified Citizen' : 'Temporary Guest Session'}
-                </span>
-                <span className="text-xs text-theme-secondary font-mono">Passport Status</span>
-              </div>
-              
               <div className="flex items-center gap-3 justify-center sm:justify-start">
                 <h2 className="text-xl font-bold text-theme-primary font-display">
-                  {userProfile.displayName || 'Guest Explorer'}
+                  {userProfile.displayName || 'Citizen'}
                 </h2>
                 
                 {/* 100% Yoruba Toned Microphone / Voice Greeting Trigger */}
@@ -331,9 +318,7 @@ const Dashboard: React.FC<DashboardProps> = ({ setActiveSection, userProfile, is
               </div>
 
               <p className="text-sm text-theme-secondary max-w-xl leading-relaxed mt-1">
-                {isRealUserAuthenticated 
-                  ? `Active citizen session for ${userProfile.displayName}. Your OoduaVerse passport details and DeltaWallet are secure.` 
-                  : 'You are currently exploring using a temporary Guest Explorer session. Link your permanent sovereign digital passport to unlock direct ledger tools, O-Coins, and personalized cultural pathways.'}
+                Welcome to OoduaVerse, {userProfile.displayName || 'Citizen'}. Your profile and DeltaWallet are active.
               </p>
 
               {/* Dynamic Real-Time Subtitles block */}
@@ -351,30 +336,18 @@ const Dashboard: React.FC<DashboardProps> = ({ setActiveSection, userProfile, is
           </div>
 
           <div className="shrink-0 z-10 w-full md:w-auto flex flex-col gap-2 sm:flex-row md:flex-col justify-center">
-            {isRealUserAuthenticated ? (
-              <>
-                <button 
-                  onClick={() => setActiveSection(Section.IDENTITY)}
-                  className="w-full sm:w-auto px-5 py-2.5 bg-theme-main hover:bg-theme-main/80 border border-theme-border hover:border-theme-accent/50 text-theme-primary font-semibold text-xs rounded-xl transition-all duration-200 cursor-pointer text-center"
-                >
-                  Manage Passport
-                </button>
-                <button 
-                  onClick={() => setActiveSection(Section.ECONOMY)}
-                  className="w-full sm:w-auto px-5 py-2.5 bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-bold text-xs rounded-xl transition-all duration-200 cursor-pointer text-center shadow"
-                >
-                  Access Wallet Ledger
-                </button>
-              </>
-            ) : (
-              <button 
-                onClick={() => setActiveSection(Section.IDENTITY)}
-                className="w-full md:w-auto px-6 py-3 bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-extrabold text-xs rounded-xl transition-all duration-200 cursor-pointer text-center shadow flex items-center justify-center gap-2 group"
-              >
-                <span>Claim Sovereign Passport</span>
-                <span className="group-hover:translate-x-1 transition-transform duration-200">→</span>
-              </button>
-            )}
+            <button 
+              onClick={() => setActiveSection(Section.IDENTITY)}
+              className="w-full sm:w-auto px-5 py-2.5 bg-theme-main hover:bg-theme-main/80 border border-theme-border hover:border-theme-accent/50 text-theme-primary font-semibold text-xs rounded-xl transition-all duration-200 cursor-pointer text-center"
+            >
+              Manage Profile
+            </button>
+            <button 
+              onClick={() => setActiveSection(Section.ECONOMY)}
+              className="w-full sm:w-auto px-5 py-2.5 bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-bold text-xs rounded-xl transition-all duration-200 cursor-pointer text-center shadow"
+            >
+              Access Wallet Ledger
+            </button>
           </div>
         </motion.div>
         

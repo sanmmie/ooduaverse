@@ -211,6 +211,8 @@ const AppContent: React.FC = () => {
 
   // Construct compatible userProfile for sections and header
   const userProfile: UserProfile = {
+    id: currentUser ? currentUser.id : undefined,
+    email: currentUser ? currentUser.email : undefined,
     displayName: currentUser ? currentUser.displayName : 'Sovereign Citizen',
     bio: currentUser ? currentUser.bio : 'Authenticated Citizen of OoduaVerse.',
     avatarId: currentUser ? currentUser.avatarId : 'olokun',
